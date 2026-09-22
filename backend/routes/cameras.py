@@ -54,6 +54,8 @@ def get_camera_status():
 
 def generate_mjpeg_stream(camera_type):
     """Generate MJPEG stream from camera"""
+    import time
+    
     while True:
         if video_capture_manager:
             frame = video_capture_manager.get_frame(camera_type)
@@ -67,7 +69,6 @@ def generate_mjpeg_stream(camera_type):
                            b'Content-Type: image/jpeg\r\n\r\n' + frame_bytes + b'\r\n')
         
         # Small delay to control frame rate
-        import time
         time.sleep(0.033)  # ~30 FPS
 
 @cameras_bp.route('/feed/<camera_type>', methods=['GET'])

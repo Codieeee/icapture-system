@@ -31,7 +31,7 @@ You should see `(venv)` in your prompt.
 ### 4️⃣ Start Flask Server
 ```powershell
 # Run the application
-python app.py
+    python app.py
 ```
 
 **Wait for this message:**

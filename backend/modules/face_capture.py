@@ -135,7 +135,7 @@ class FaceCapture:
             violation_code: Violation code for filename
         
         Returns:
-            str: Saved file path or None on error
+            str: Web-accessible URL path or None on error
         """
         try:
             # Generate filename
@@ -150,7 +150,8 @@ class FaceCapture:
             
             if success:
                 logger.info(f"Face image saved: {filepath}")
-                return filepath
+                # Return web-accessible URL instead of absolute path
+                return f"/api/images/violations/faces/{filename}"
             else:
                 logger.error(f"Failed to save face image: {filepath}")
                 return None

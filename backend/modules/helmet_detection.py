@@ -6,6 +6,7 @@ Supports both Roboflow Cloud API and Local YOLOv5
 import cv2
 import numpy as np
 import sys
+import torch
 from pathlib import Path
 
 sys.path.append(str(Path(__file__).parent.parent))
@@ -14,6 +15,17 @@ from config import HELMET_DETECTION_CONFIG
 from utils.logger import get_logger
 
 logger = get_logger('helmet_detector')
+
+# Get local YOLOv5 config
+YOLO_CONFIG = HELMET_DETECTION_CONFIG.get('local', {})
+YOLO_CONFIG.setdefault('model_path', str(Path(__file__).parent.parent / 'models' / 'yolov5' / 'best.pt'))
+YOLO_CONFIG.setdefault('confidence_threshold', 0.15)  # Lowered to catch detections
+YOLO_CONFIG.setdefault('iou_threshold', 0.45)
+YOLO_CONFIG.setdefault('img_size', 640)
+# Model class mapping - your trained model uses: 0=with_helmet, 1=no_helmet
+YOLO_CONFIG.setdefault('classes', {0: 'with_helmet', 1: 'no_helmet'})
+# Violation classes - include numeric '1' since trained model may use that
+YOLO_CONFIG.setdefault('violation_classes', ['no_helmet', 'no-helmet', '1', 'nutshell_helmet'])
 
 class HelmetDetector:
     """YOLOv5 helmet detection and classification"""
@@ -27,38 +39,42 @@ class HelmetDetector:
             confidence: Minimum detection confidence (0-1)
             device: 'cuda' for GPU or 'cpu'
         """
-        self.model_path = model_path or YOLO_CONFIG['model_path']
-        self.confidence_threshold = confidence or YOLO_CONFIG['confidence_threshold']
+        self.model_path = model_path or YOLO_CONFIG.get('model_path')
+        self.confidence_threshold = confidence or YOLO_CONFIG.get('confidence_threshold', 0.6)
         self.device = device if torch.cuda.is_available() else 'cpu'
         
         self.model = None
-        self.classes = YOLO_CONFIG['classes']
-        self.violation_classes = YOLO_CONFIG['violation_classes']
+        self.classes = YOLO_CONFIG.get('classes', {0: 'helmet', 1: 'no-helmet'})
+        self.violation_classes = YOLO_CONFIG.get('violation_classes', ['no-helmet', 'no_helmet'])
         
         self.load_model()
         logger.info(f"HelmetDetector initialized (device: {self.device})")
     
     def load_model(self):
-        """Load YOLOv5 model"""
+        """Load YOLOv5 model using ultralytics package"""
         try:
-            model_file = Path(self.model_path)
+            from ultralytics import YOLO
+            from pathlib import Path
             
-            if not model_file.exists():
-                logger.warning(f"Model not found: {self.model_path}")
-                logger.info("Using YOLOv5 pretrained model (placeholder)")
-                # Load pretrained YOLOv5s as fallback
-                self.model = torch.hub.load('ultralytics/yolov5', 'yolov5s', pretrained=True)
+            # Load custom trained helmet detection model
+            model_path = Path(self.model_path)
+            
+            if model_path.exists():
+                logger.info(f"Loading custom helmet model from: {model_path}")
+                self.model = YOLO(str(model_path))
+                self._use_ultralytics = True
+                logger.info(f"✓ Custom helmet model loaded successfully (device: {self.device})")
             else:
-                # Load custom trained model
-                self.model = torch.hub.load('ultralytics/yolov5', 'custom', path=self.model_path)
+                # Fallback to pretrained if custom model not found
+                logger.warning(f"Custom model not found at {model_path}, using pretrained yolov5s")
+                self.model = YOLO('yolov5s.pt')
+                self._use_ultralytics = True
+                logger.info(f"✓ Pretrained YOLOv5s loaded (device: {self.device})")
             
-            self.model.to(self.device)
-            self.model.conf = self.confidence_threshold
-            self.model.iou = YOLO_CONFIG['iou_threshold']
-            
-            logger.info(f"YOLOv5 model loaded successfully")
         except Exception as e:
             logger.error(f"Failed to load model: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
             self.model = None
     
     def detect_helmets(self, frame):
@@ -80,31 +96,53 @@ class HelmetDetector:
             return []
         
         try:
-            # Run inference
-            results = self.model(frame, size=YOLO_CONFIG['img_size'])
+            # Run inference with ultralytics YOLO
+            results = self.model(frame, imgsz=YOLO_CONFIG.get('img_size', 640), 
+                                 conf=self.confidence_threshold, verbose=False)
             
-            # Parse results
+            # Parse results (ultralytics format)
             detections = []
-            for det in results.xyxy[0]:  # xyxy format: [x1, y1, x2, y2, conf, class]
-                x1, y1, x2, y2, conf, cls = det.cpu().numpy()
-                
-                # Map class ID to name (this assumes your custom model outputs 0, 1, 2)
-                # Adjust if your model has different class mapping
-                class_id = int(cls)
-                class_name = self.classes.get(class_id, 'unknown')
-                
-                detection = {
-                    'bbox': [int(x1), int(y1), int(x2), int(y2)],
-                    'class_name': class_name,
-                    'confidence': float(conf),
-                    'is_violation': class_name in self.violation_classes
-                }
-                
-                detections.append(detection)
+            
+            for result in results:
+                if result.boxes is None:
+                    continue
+                    
+                for box in result.boxes:
+                    # Get box coordinates
+                    x1, y1, x2, y2 = box.xyxy[0].cpu().numpy()
+                    conf = float(box.conf[0].cpu().numpy())
+                    cls = int(box.cls[0].cpu().numpy())
+                    
+                    # Get class name - use our mapping if model returns numeric names
+                    if hasattr(self.model, 'names') and cls in self.model.names:
+                        model_class_name = self.model.names[cls]
+                        # If model returns numeric names like '0', '1', use our mapping instead
+                        if model_class_name.isdigit():
+                            class_name = self.classes.get(cls, model_class_name)
+                        else:
+                            class_name = model_class_name
+                    else:
+                        class_name = self.classes.get(cls, 'unknown')
+                    
+                    is_violation = class_name.lower() in [v.lower() for v in self.violation_classes]
+                    
+                    detection = {
+                        'bbox': [int(x1), int(y1), int(x2), int(y2)],
+                        'class_name': class_name,
+                        'confidence': conf,
+                        'is_violation': is_violation
+                    }
+                    
+                    # Debug logging
+                    logger.info(f"DETECTION: {class_name} (conf={conf:.2f}, violation={is_violation})")
+                    
+                    detections.append(detection)
             
             return detections
         except Exception as e:
             logger.error(f"Detection error: {e}")
+            import traceback
+            logger.error(traceback.format_exc())
             return []
     
     def extract_rider_bbox(self, detections):
@@ -179,7 +217,9 @@ class HelmetDetector:
                 'annotated_frame': numpy array (if requested)
             }
         """
+        logger.debug(f"process_frame called with frame shape: {frame.shape if frame is not None else 'None'}")
         detections = self.detect_helmets(frame)
+        logger.info(f"process_frame: got {len(detections)} detections")
         best_violation = self.extract_rider_bbox(detections)
         
         result = {

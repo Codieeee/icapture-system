@@ -95,8 +95,7 @@ def get_transactions(plate_number):
             LIMIT 20
         """
         
-        cursor = db.execute(query, (plate_number,), commit=False)
-        results = cursor.fetchall() if cursor else []
+        results = db.execute_query(query, (plate_number,), fetch_mode='all')
         
         return jsonify({
             'success': True,
@@ -131,8 +130,7 @@ def get_unpaid_violations():
             FROM lto_unpaid_violations
         """
         
-        cursor = db.execute(query, commit=False)
-        results = cursor.fetchall() if cursor else []
+        results = db.execute_query(query, fetch_mode='all')
         
         return jsonify({
             'success': True,
@@ -165,8 +163,7 @@ def get_incomplete_registrations():
             FROM lto_incomplete_registrations
         """
         
-        cursor = db.execute(query, commit=False)
-        results = cursor.fetchall() if cursor else []
+        results = db.execute_query(query, fetch_mode='all')
         
         return jsonify({
             'success': True,
@@ -192,29 +189,24 @@ def get_lto_stats():
         stats = {}
         
         # Total vehicles
-        cursor = db.execute("SELECT COUNT(*) as total FROM lto_vehicles", commit=False)
-        result = cursor.fetchall() if cursor else []
-        stats['total_vehicles'] = result[0]['total'] if result else 0
+        result = db.execute_query("SELECT COUNT(*) as total FROM lto_vehicles", fetch_mode='one')
+        stats['total_vehicles'] = result['total'] if result else 0
         
         # Fully registered
-        cursor = db.execute("SELECT COUNT(*) as total FROM lto_vehicles WHERE is_fully_registered = TRUE", commit=False)
-        result = cursor.fetchall() if cursor else []
-        stats['fully_registered'] = result[0]['total'] if result else 0
+        result = db.execute_query("SELECT COUNT(*) as total FROM lto_vehicles WHERE is_fully_registered = TRUE", fetch_mode='one')
+        stats['fully_registered'] = result['total'] if result else 0
         
         # Incomplete papers
-        cursor = db.execute("SELECT COUNT(*) as total FROM lto_vehicles WHERE is_fully_registered = FALSE", commit=False)
-        result = cursor.fetchall() if cursor else []
-        stats['incomplete_papers'] = result[0]['total'] if result else 0
+        result = db.execute_query("SELECT COUNT(*) as total FROM lto_vehicles WHERE is_fully_registered = FALSE", fetch_mode='one')
+        stats['incomplete_papers'] = result['total'] if result else 0
         
         # With unpaid fines
-        cursor = db.execute("SELECT COUNT(*) as total FROM lto_vehicles WHERE total_unpaid_fines > 0", commit=False)
-        result = cursor.fetchall() if cursor else []
-        stats['with_unpaid_fines'] = result[0]['total'] if result else 0
+        result = db.execute_query("SELECT COUNT(*) as total FROM lto_vehicles WHERE total_unpaid_fines > 0", fetch_mode='one')
+        stats['with_unpaid_fines'] = result['total'] if result else 0
         
         # Total unpaid amount
-        cursor = db.execute("SELECT SUM(total_unpaid_fines) as total FROM lto_vehicles", commit=False)
-        result = cursor.fetchall() if cursor else []
-        stats['total_unpaid_amount'] = float(result[0]['total']) if result and result[0]['total'] else 0.0
+        result = db.execute_query("SELECT SUM(total_unpaid_fines) as total FROM lto_vehicles", fetch_mode='one')
+        stats['total_unpaid_amount'] = float(result['total']) if result and result['total'] else 0.0
         
         return jsonify({
             'success': True,

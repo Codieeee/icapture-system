@@ -5,7 +5,7 @@ REFACTORED: Decouples frame capture from AI inference for smooth MJPEG streaming
 PRODUCTION READY: Processing latency 500ms → 50ms, MJPEG FPS 5-8 → 25-30
 """
 
-from flask import Flask, send_from_directory, jsonify
+from flask import Flask, send_from_directory, jsonify, redirect, session
 from flask_cors import CORS
 import threading
 import time
@@ -22,7 +22,7 @@ from utils.logger import get_logger
 from modules.database import get_database
 from modules.db_pool import dispose_pool, check_database_health
 from modules.video_capture import VideoCaptureManager
-from modules.frame_sync import get_synchronizer, FramePair, Detection
+from modules.frame_sync import get_synchronizer, FramePair
 from modules.helmet_detection_unified import get_detector
 from modules.face_capture import get_face_capture
 from modules.plate_recognition import get_recognizer
@@ -33,6 +33,10 @@ from routes.violations import violations_bp
 from routes.dashboard import dashboard_bp
 from routes.cameras import cameras_bp, set_video_manager
 from routes.lto import lto_bp
+from routes.public_portal import public_bp
+from routes.auth import auth_bp
+from routes.user_dashboard import user_dashboard_bp
+from routes.admin_auth import admin_auth_bp
 
 logger = get_logger('app')
 
@@ -54,6 +58,20 @@ app.register_blueprint(violations_bp)
 app.register_blueprint(dashboard_bp)
 app.register_blueprint(cameras_bp)
 app.register_blueprint(lto_bp)
+app.register_blueprint(public_bp)
+app.register_blueprint(auth_bp)
+app.register_blueprint(user_dashboard_bp)
+app.register_blueprint(admin_auth_bp)
+
+# ============================================
+# Static Image Serving for Violation Evidence
+# ============================================
+from config import DATA_DIR
+
+@app.route('/api/images/<path:subpath>')
+def serve_violation_image(subpath):
+    """Serve violation images (faces, plates)"""
+    return send_from_directory(str(DATA_DIR), subpath)
 
 #============================================
 # Queue-Based Architecture
@@ -61,7 +79,7 @@ app.register_blueprint(lto_bp)
 
 # Processing queues (decouples capture from AI)
 frame_queue = queue.Queue(maxsize=10)  # Bounded to prevent memory overflow
-ai_processing_queue = queue.Queue(maxsize=5)
+ai_processing_queue = queue.Queue(maxsize=50)  # Increased to prevent queue full errors
 
 # Global instances
 video_manager = None
@@ -225,40 +243,45 @@ def ai_processing_loop():
             detection_result = helmet_detector.process_frame(pair.wide_frame)
             
             if detection_result['has_violation']:
-                best_violation = detection_result['best_violation']
+                # Get ALL violations, not just best (supports multi-rider capture)
+                all_violations = [d for d in detection_result['detections'] if d['is_violation']]
                 
-                # Convert to Detection object for clean architecture
-                detection = ViolationDetection(
-                    violation_type=best_violation['class_name'],
-                    confidence=best_violation['confidence'],
-                    bbox=best_violation['bbox'],
-                    timestamp=pair.timestamp
-                )
+                logger.info(f"Found {len(all_violations)} violation(s) in frame")
                 
-                # Recognize plate (BLOCKING - if plate frame available)
-                if pair.has_both_cameras:
-                    temp_code = f"TEMP-{int(time.time()*1000)}"
-                    plate_result = plate_recognizer.recognize_plate(
-                        pair.plate_frame,
-                        violation_code=temp_code,
-                        save_image_file=False
+                # Process EACH violation separately
+                for violation in all_violations:
+                    # Convert to Detection object for clean architecture
+                    detection = ViolationDetection(
+                        violation_type=violation['class_name'],
+                        confidence=violation['confidence'],
+                        bbox=violation['bbox'],
+                        timestamp=pair.timestamp
                     )
                     
-                    detection.plate_number = plate_result.get('plate_number')
-                    detection.ocr_confidence = plate_result.get('confidence', 0.0)
-                
-                # Add to logging queue with all context
-                ai_result = {
-                    'detection': detection,
-                    'pair': pair,
-                    'best_violation': best_violation,
-                    'processing_time': time.time() - start_time
-                }
-                
-                try:
-                    ai_processing_queue.put_nowait(ai_result)
-                except queue.Full:
-                    logger.warning("AI queue full, dropping violation")
+                    # Recognize plate (BLOCKING - if plate frame available)
+                    if pair.has_both_cameras:
+                        temp_code = f"TEMP-{int(time.time()*1000)}"
+                        plate_result = plate_recognizer.recognize_plate(
+                            pair.plate_frame,
+                            violation_code=temp_code,
+                            save_image_file=False
+                        )
+                        
+                        detection.plate_number = plate_result.get('plate_number')
+                        detection.ocr_confidence = plate_result.get('confidence', 0.0)
+                    
+                    # Add to logging queue with all context
+                    ai_result = {
+                        'detection': detection,
+                        'pair': pair,
+                        'best_violation': violation,  # Use current violation
+                        'processing_time': time.time() - start_time
+                    }
+                    
+                    try:
+                        ai_processing_queue.put_nowait(ai_result)
+                    except queue.Full:
+                        logger.warning("AI queue full, dropping violation")
             
             frame_queue.task_done()
             
@@ -432,7 +455,9 @@ def stop_processing():
 
 @app.route('/')
 def index():
-    """Serve main dashboard"""
+    """Serve main dashboard - requires admin login"""
+    if not session.get('admin_logged_in'):
+        return redirect('/admin_login.html')
     return send_from_directory(app.static_folder, 'index.html')
 
 @app.route('/<path:path>')

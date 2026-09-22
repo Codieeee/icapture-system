@@ -197,43 +197,48 @@ class DuplicationChecker:
         
         logger.info(f"DuplicationChecker initialized ({time_window}s window)")
     
-    def is_duplicate(self, plate_number: Optional[str]) -> bool:
+    def is_duplicate(self, plate_number: Optional[str], camera_id: Optional[str] = None) -> bool:
         """
         Check if violation is duplicate
         
         Args:
-            plate_number: License plate number
+            plate_number: License plate number (primary key)
+            camera_id: Camera ID (fallback when no plate)
         
         Returns:
             True if duplicate within time window
         """
-        if not plate_number:
-            return False
+        # Use plate_number as key, or camera_id as fallback
+        tracking_key = plate_number if plate_number else (f"CAM_{camera_id}" if camera_id else None)
+        
+        if not tracking_key:
+            return False  # No key to track, allow logging
         
         # Check in-memory cache first (fast)
         current_time = time.time()
-        if plate_number in self.recent_violations:
-            last_time = self.recent_violations[plate_number]
+        if tracking_key in self.recent_violations:
+            last_time = self.recent_violations[tracking_key]
             if (current_time - last_time) < self.time_window:
-                logger.debug(f"Duplicate violation prevented: {plate_number}")
+                logger.debug(f"Duplicate violation prevented: {tracking_key}")
                 return True
         
-        # Check database (slower but persistent)
-        if self.db_repository:
+        # Check database only for plate numbers (not camera-based tracking)
+        if plate_number and self.db_repository:
             db_duplicate = self.db_repository.check_recent_violation(
                 plate_number, 
                 self.time_window
             )
             if db_duplicate:
-                self.recent_violations[plate_number] = current_time
+                self.recent_violations[tracking_key] = current_time
                 return True
         
         return False
     
-    def mark_logged(self, plate_number: Optional[str]):
-        """Mark violation as logged"""
-        if plate_number:
-            self.recent_violations[plate_number] = time.time()
+    def mark_logged(self, plate_number: Optional[str], camera_id: Optional[str] = None):
+        """Mark violation as logged using plate or camera_id as tracking key"""
+        tracking_key = plate_number if plate_number else (f"CAM_{camera_id}" if camera_id else None)
+        if tracking_key:
+            self.recent_violations[tracking_key] = time.time()
     
     def cleanup(self):
         """Remove expired entries from cache"""
@@ -368,8 +373,9 @@ class ViolationManager:
                 'violation_code': None
             }
         
-        # Step 3: Duplicate check
-        if detection.has_plate and self.deduplicator.is_duplicate(detection.plate_number):
+        # Step 3: Duplicate check (ALWAYS check - use camera_id if no plate)
+        camera_id = camera_info.get('camera_id')
+        if self.deduplicator.is_duplicate(detection.plate_number, camera_id):
             self.stats['duplicates_prevented'] += 1
             self.verifier.reset(tracking_key)  # Reset for next detection
             return {
@@ -414,8 +420,9 @@ class ViolationManager:
         if violation_id:
             self.stats['violations_logged'] += 1
             plate = violation_data.get('plate_number')
-            if plate:
-                self.deduplicator.mark_logged(plate)
+            camera_id = violation_data.get('camera_id')
+            # Always mark as logged (uses camera_id as fallback when no plate)
+            self.deduplicator.mark_logged(plate, camera_id)
             logger.info(f"Violation logged: {violation_data.get('violation_type')} (ID: {violation_id})")
         
         return violation_id

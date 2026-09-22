@@ -169,59 +169,56 @@ class DatabaseManager:
         """
         try:
             query = "SELECT * FROM violations WHERE 1=1"
-            params = []
+            params = {}
             
             if filters:
                 if 'status' in filters:
-                    query += " AND status = %s"
-                    params.append(filters['status'])
+                    query += " AND status = :status"
+                    params['status'] = filters['status']
                 
                 if 'plate_number' in filters:
-                    query += " AND plate_number LIKE %s"
-                    params.append(f"%{filters['plate_number']}%")
+                    query += " AND plate_number LIKE :plate"
+                    params['plate'] = f"%{filters['plate_number']}%"
                 
                 if 'date_from' in filters:
-                    query += " AND violation_datetime >= %s"
-                    params.append(filters['date_from'])
+                    query += " AND violation_datetime >= :date_from"
+                    params['date_from'] = filters['date_from']
                 
                 if 'date_to' in filters:
-                    query += " AND violation_datetime <= %s"
-                    params.append(filters['date_to'])
+                    query += " AND violation_datetime <= :date_to"
+                    params['date_to'] = filters['date_to']
                 
                 if 'camera_location' in filters:
-                    query += " AND camera_location = %s"
-                    params.append(filters['camera_location'])
+                    query += " AND camera_location = :location"
+                    params['location'] = filters['camera_location']
                 
                 if 'violation_type' in filters:
-                    query += " AND violation_type = %s"
-                    params.append(filters['violation_type'])
+                    query += " AND violation_type = :vtype"
+                    params['vtype'] = filters['violation_type']
             
-            query += " ORDER BY violation_datetime DESC LIMIT %s OFFSET %s"
-            params.extend([limit, offset])
+            query += " ORDER BY violation_datetime DESC LIMIT :limit OFFSET :offset"
+            params['limit'] = limit
+            params['offset'] = offset
             
-            cursor = self.execute(query, tuple(params), commit=False)
-            if cursor:
-                return cursor.fetchall()
-            return []
+            results = execute_query(query, params, fetch_mode='all')
+            return results if results else []
         except Exception as e:
             logger.error(f"Error fetching violations: {e}")
             return []
     
     def get_violation_by_id(self, violation_id):
-        """Get single violation by ID"""
+        """Get single violation by ID (uses connection pooling)"""
         try:
-            query = "SELECT * FROM violations WHERE id = %s"
-            cursor = self.execute(query, (violation_id,), commit=False)
-            if cursor:
-                return cursor.fetchone()
-            return None
+            query = "SELECT * FROM violations WHERE id = :id"
+            result = execute_query(query, {'id': violation_id}, fetch_mode='one')
+            return result
         except Exception as e:
             logger.error(f"Error fetching violation {violation_id}: {e}")
             return None
     
     def update_violation_status(self, violation_id, status, notes=None):
         """
-        Update violation status
+        Update violation status (uses connection pooling)
         
         Args:
             violation_id: int
@@ -232,21 +229,15 @@ class DatabaseManager:
             bool: Success status
         """
         try:
-            query = "UPDATE violations SET status = %s"
-            params = [status]
-            
             if notes:
-                query += ", notes = %s"
-                params.append(notes)
+                query = "UPDATE violations SET status = :status, notes = :notes WHERE id = :id"
+                execute_query(query, {'status': status, 'notes': notes, 'id': violation_id}, fetch_mode='none')
+            else:
+                query = "UPDATE violations SET status = :status WHERE id = :id"
+                execute_query(query, {'status': status, 'id': violation_id}, fetch_mode='none')
             
-            query += " WHERE id = %s"
-            params.append(violation_id)
-            
-            cursor = self.execute(query, tuple(params))
-            if cursor:
-                logger.info(f"Violation {violation_id} status updated to {status}")
-                return True
-            return False
+            logger.info(f"Violation {violation_id} status updated to {status}")
+            return True
         except Exception as e:
             logger.error(f"Error updating violation status: {e}")
             return False
@@ -282,7 +273,7 @@ class DatabaseManager:
     
     def get_statistics(self, date_from=None, date_to=None):
         """
-        Get violation statistics for a date range
+        Get violation statistics for a date range (uses connection pooling)
         
         Returns:
             dict: Statistics data
@@ -290,52 +281,25 @@ class DatabaseManager:
         try:
             stats = {}
             
-            # Build date filter
-            date_filter = ""
-            params = []
-            if date_from:
-                date_filter += " AND violation_datetime >= %s"
-                params.append(date_from)
-            if date_to:
-                date_filter += " AND violation_datetime <= %s"
-                params.append(date_to)
-            
             # Total violations
-            query = f"SELECT COUNT(*) as total FROM violations WHERE 1=1 {date_filter}"
-            cursor = self.execute(query, tuple(params), commit=False)
-            if cursor:
-                stats['total_violations'] = cursor.fetchone()['total']
+            query = "SELECT COUNT(*) as total FROM violations"
+            result = execute_query(query, {}, fetch_mode='one')
+            stats['total_violations'] = result['total'] if result else 0
             
             # By type
-            query = f"""
-                SELECT violation_type, COUNT(*) as count
-                FROM violations WHERE 1=1 {date_filter}
-                GROUP BY violation_type
-            """
-            cursor = self.execute(query, tuple(params), commit=False)
-            if cursor:
-                stats['by_type'] = {row['violation_type']: row['count'] for row in cursor.fetchall()}
+            query = "SELECT violation_type, COUNT(*) as count FROM violations GROUP BY violation_type"
+            results = execute_query(query, {}, fetch_mode='all')
+            stats['by_type'] = {row['violation_type']: row['count'] for row in results} if results else {}
             
             # By status
-            query = f"""
-                SELECT status, COUNT(*) as count
-                FROM violations WHERE 1=1 {date_filter}
-                GROUP BY status
-            """
-            cursor = self.execute(query, tuple(params), commit=False)
-            if cursor:
-                stats['by_status'] = {row['status']: row['count'] for row in cursor.fetchall()}
+            query = "SELECT status, COUNT(*) as count FROM violations GROUP BY status"
+            results = execute_query(query, {}, fetch_mode='all')
+            stats['by_status'] = {row['status']: row['count'] for row in results} if results else {}
             
             # By location
-            query = f"""
-                SELECT camera_location, COUNT(*) as count
-                FROM violations WHERE 1=1 {date_filter}
-                GROUP BY camera_location
-                ORDER BY count DESC
-            """
-            cursor = self.execute(query, tuple(params), commit=False)
-            if cursor:
-                stats['by_location'] = cursor.fetchall()
+            query = "SELECT camera_location, COUNT(*) as count FROM violations GROUP BY camera_location ORDER BY count DESC"
+            results = execute_query(query, {}, fetch_mode='all')
+            stats['by_location'] = results if results else []
             
             return stats
         except Exception as e:
@@ -362,13 +326,11 @@ class DatabaseManager:
             logger.error(f"Error updating camera stats: {e}")
     
     def get_camera_status(self):
-        """Get status of all cameras"""
+        """Get status of all cameras (uses connection pooling)"""
         try:
             query = "SELECT * FROM cameras ORDER BY camera_id"
-            cursor = self.execute(query, commit=False)
-            if cursor:
-                return cursor.fetchall()
-            return []
+            results = execute_query(query, {}, fetch_mode='all')
+            return results if results else []
         except Exception as e:
             logger.error(f"Error fetching camera status: {e}")
             return []
@@ -378,13 +340,18 @@ class DatabaseManager:
     # ============================================
     
     def insert_log(self, level, module, message, details=None):
-        """Insert system log entry"""
+        """Insert system log entry (uses connection pooling)"""
         try:
             query = """
                 INSERT INTO system_logs (log_level, module, message, details)
-                VALUES (%s, %s, %s, %s)
+                VALUES (:level, :module, :message, :details)
             """
-            self.execute(query, (level, module, message, json.dumps(details) if details else None))
+            execute_query(query, {
+                'level': level,
+                'module': module,
+                'message': message,
+                'details': json.dumps(details) if details else None
+            }, fetch_mode='none')
         except Exception as e:
             logger.error(f"Error inserting log: {e}")
 

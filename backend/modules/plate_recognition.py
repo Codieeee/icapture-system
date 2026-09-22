@@ -221,7 +221,7 @@ class PlateRecognizer:
             violation_code: Violation identifier
         
         Returns:
-            str: Saved file path or None
+            str: Web-accessible URL path or None
         """
         try:
             filename = f"{violation_code}_plate.{STORAGE_CONFIG['image_format']}"
@@ -231,7 +231,8 @@ class PlateRecognizer:
             
             if success:
                 logger.info(f"Plate image saved: {filepath}")
-                return filepath
+                # Return web-accessible URL instead of absolute path
+                return f"/api/images/violations/plates/{filename}"
             return None
         except Exception as e:
             logger.error(f"Save error: {e}")

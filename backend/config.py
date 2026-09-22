@@ -45,7 +45,7 @@ DATABASE_CONFIG = {
 CAMERA_CONFIG = {
     'wide_angle': {
         'camera_id': 'CAM-WA-001',
-        'stream_url': None,  # Disabled for testing without cameras
+        'stream_url': 0,  # Webcam index 0
         'fps': 30,
         'resolution': (1280, 720),  # Width x Height
         'location': 'National Road, Odiongan'
@@ -70,11 +70,11 @@ CAMERA_RETRY_DELAY = 2  # seconds
 HELMET_DETECTION_CONFIG = {
     # Detection mode: 'local' (OFFLINE - Defense Default) or 'roboflow' (ONLINE - Backup)
     # Defense Safe: 'local' mode prevents internet lag during demo
-    'mode': 'local',  # Changed from 'roboflow' - OFFLINE FIRST for defense stability
+    'mode': 'local',  # Use local YOLOv5 model (best.pt)
     
     # Roboflow Cloud API Settings (Backup mode - requires internet)
     'roboflow': {
-        'api_key': os.getenv('ROBOFLOW_API_KEY', 'your_roboflow_api_key_here'),
+        'api_key': os.getenv('ROBOFLOW_API_KEY', 'FrEBnDu4r53DLG5MoNwg'),
         'project_name': 'helmet-detection',  # Your Roboflow project name
         'version': 1,  # Model version
         'confidence_threshold': 0.6
@@ -165,8 +165,8 @@ OCR_CONFIG = {
 # Violation Logic Configuration
 # ============================================
 VIOLATION_CONFIG = {
-    'duplicate_window': 60,  # seconds - ignore same plate within this time
-    'consecutive_frames': 3,  # Number of consecutive detections required
+    'duplicate_window': 30,  # 30 seconds - ONE violation per person
+    'consecutive_frames': 3,  # 3 consecutive detections required
     'max_violations_per_minute': 10,  # System overload protection
     'face_quality_threshold': 0.5,  # Minimum face image quality
     'plate_quality_threshold': 0.4  # Minimum plate image quality
@@ -235,6 +235,14 @@ DASHBOARD_CONFIG = {
     'violations_per_page': 20,  # Pagination
     'max_live_violations': 100,  # Maximum violations shown in live table
     'session_timeout': 3600,  # 1 hour in seconds
+}
+
+# ============================================
+# Admin Credentials
+# ============================================
+ADMIN_CREDENTIALS = {
+    'username': os.getenv('ADMIN_USERNAME', 'admin'),
+    'password': os.getenv('ADMIN_PASSWORD', 'icapture2024')
 }
 
 # ============================================

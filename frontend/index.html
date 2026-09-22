@@ -49,6 +49,7 @@
                     <span class="user-role">Administrator</span>
                 </div>
             </div>
+            <a href="#" id="adminLogoutBtn" class="logout-link">🚪 Logout</a>
         </div>
     </aside>
 
@@ -165,35 +166,56 @@
         <!-- Reports Page -->
         <div class="page-content" id="reports-page">
             <div class="page-header">
-                <h2 class="section-title">Reports & Analytics</h2>
+                <h2 class="section-title">Reports &amp; Analytics</h2>
 
                 <div class="page-controls">
-                    <button class="btn-primary">Today</button>
-                    <button class="btn-secondary">Last 7 Days</button>
-                    <button class="btn-secondary">Last 90 Days</button>
-                    <button class="btn-secondary">Custom Range</button>
-                    <button class="btn-primary">📊 Export Report</button>
+                    <button class="btn-filter active" data-range="today">Today</button>
+                    <button class="btn-filter" data-range="7days">Last 7 Days</button>
+                    <button class="btn-filter" data-range="90days">Last 90 Days</button>
+                    <button class="btn-filter" data-range="custom">Custom Range</button>
+                    <button type="button" class="btn-export" id="exportReportBtn">📄 Export Report</button>
                 </div>
             </div>
 
             <!-- Stats Cards -->
             <div class="stats-grid">
                 <div class="stat-card">
-                    <div class="stat-value" id="totalViolationsToday">0</div>
-                    <div class="stat-label">Total Violations Today</div>
-                    <div class="stat-change positive">↑ 8.2% from yesterday</div>
+                    <div class="stat-card-content">
+                        <div class="stat-label">Total Violations Today</div>
+                        <div class="stat-value-row">
+                            <span class="stat-value" id="totalViolationsToday">0</span>
+                            <span class="stat-change positive" id="violationsChange">↑ +0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-icon stat-icon-blue">
+                        <span>📊</span>
+                    </div>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-value" id="activeAlerts">0</div>
-                    <div class="stat-label">Active Alerts</div>
-                    <div class="stat-change negative">↓ 1.0% from yesterday</div>
+                    <div class="stat-card-content">
+                        <div class="stat-label">Active Alerts</div>
+                        <div class="stat-value-row">
+                            <span class="stat-value" id="activeAlerts">0</span>
+                            <span class="stat-change negative" id="alertsChange">↓ -0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-icon stat-icon-amber">
+                        <span>🔔</span>
+                    </div>
                 </div>
 
                 <div class="stat-card">
-                    <div class="stat-value" id="citationsIssued">0</div>
-                    <div class="stat-label">Citations Issued</div>
-                    <div class="stat-change positive">↑ 2.8% from yesterday</div>
+                    <div class="stat-card-content">
+                        <div class="stat-label">Citations Issued</div>
+                        <div class="stat-value-row">
+                            <span class="stat-value" id="citationsIssued">0</span>
+                            <span class="stat-change positive" id="citationsChange">↑ +0%</span>
+                        </div>
+                    </div>
+                    <div class="stat-icon stat-icon-green">
+                        <span>📋</span>
+                    </div>
                 </div>
             </div>
 
@@ -206,24 +228,189 @@
 
                 <div class="chart-card">
                     <h3>Violations by Location</h3>
+                    <div class="chart-subtitle">RSU Gate Incidents</div>
                     <canvas id="locationsChart"></canvas>
                 </div>
             </div>
 
-            <!-- Map -->
-            <div class="map-card">
-                <h3>Violation Hotspots</h3>
-                <div class="map-placeholder">
-                    <p>📍 Map visualization</p>
-                    <p style="font-size: 0.875rem; color: var(--text-muted);">Geographic distribution of violations</p>
+            <!-- Recent Citations Table -->
+            <div class="reports-table-card">
+                <h3>Recent Citations</h3>
+                <div class="reports-table-container">
+                    <table class="reports-table" id="recentCitationsTable">
+                        <thead>
+                            <tr>
+                                <th>Citation ID</th>
+                                <th>RSU Gate</th>
+                                <th>Violation Type</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="citationsTableBody">
+                            <tr>
+                                <td colspan="5" class="no-data">Loading citations...</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
             </div>
         </div>
 
         <!-- Settings Page -->
         <div class="page-content" id="settings-page">
-            <h2 class="section-title">Settings</h2>
-            <p style="color: var(--text-muted);">System configuration settings will be available here.</p>
+            <div class="settings-page-header">
+                <h2 class="section-title">System Settings</h2>
+                <p class="settings-page-subtitle">Configure and manage your iCapture monitoring system environment.</p>
+            </div>
+
+            <!-- General Settings -->
+            <div class="settings-section">
+                <h3 class="settings-section-title"><span class="settings-icon">🖥️</span> General Settings</h3>
+
+                <div class="settings-row two-col">
+                    <div class="settings-form-group">
+                        <label for="siteName">Site Name</label>
+                        <input type="text" id="siteName" value="Main Traffic Hub - Zone A"
+                            placeholder="Enter site name">
+                        <span class="settings-hint">The primary display name for this monitoring node.</span>
+                    </div>
+                    <div class="settings-form-group">
+                        <label for="timezone">Timezone</label>
+                        <select id="timezone" class="settings-select">
+                            <option value="GMT+08:00">(GMT+08:00) Philippine Time</option>
+                            <option value="GMT-05:00">(GMT-05:00) Eastern Time</option>
+                            <option value="GMT+00:00">(GMT+00:00) UTC</option>
+                            <option value="GMT+09:00">(GMT+09:00) Japan Standard Time</option>
+                        </select>
+                        <span class="settings-hint">All logs and reports will be timestamped in this zone.</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notification Preferences -->
+            <div class="settings-section">
+                <h3 class="settings-section-title"><span class="settings-icon">🔔</span> Notification Preferences</h3>
+
+                <div class="settings-toggle-row">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Email Alerts</span>
+                        <span class="toggle-description">Receive critical violation reports via registered email.</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="emailAlerts" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-toggle-row">
+                    <div class="toggle-info">
+                        <span class="toggle-label">System Sound Alerts</span>
+                        <span class="toggle-description">Play an audible chime when a new high-priority violation
+                            occurs.</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="soundAlerts">
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+
+                <div class="settings-toggle-row">
+                    <div class="toggle-info">
+                        <span class="toggle-label">Weekly Summary Reports</span>
+                        <span class="toggle-description">Automated PDF reports sent every Monday morning.</span>
+                    </div>
+                    <label class="toggle-switch">
+                        <input type="checkbox" id="weeklyReports" checked>
+                        <span class="toggle-slider"></span>
+                    </label>
+                </div>
+            </div>
+
+            <!-- System Configuration -->
+            <div class="settings-section">
+                <h3 class="settings-section-title"><span class="settings-icon">⚙️</span> System Configuration</h3>
+
+                <div class="settings-form-group">
+                    <label for="apiKey">API Key</label>
+                    <div class="api-key-wrapper">
+                        <input type="password" id="apiKey" value="FrEBnDu4r53DLG5MoNwg" class="api-key-input" readonly>
+                        <button type="button" class="btn-reveal" id="revealApiKey">Reveal</button>
+                    </div>
+                    <span class="settings-hint">Used for external integrations with third-party analytics tools.</span>
+                </div>
+
+                <div class="settings-form-group">
+                    <label>Log Level</label>
+                    <div class="radio-group">
+                        <label class="radio-label">
+                            <input type="radio" name="logLevel" value="info" checked>
+                            <span class="radio-custom"></span>
+                            Info
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="logLevel" value="warning">
+                            <span class="radio-custom"></span>
+                            Warning
+                        </label>
+                        <label class="radio-label">
+                            <input type="radio" name="logLevel" value="debug">
+                            <span class="radio-custom"></span>
+                            Debug
+                        </label>
+                    </div>
+                    <span class="settings-hint">Higher log levels (Debug) consume more storage space.</span>
+                </div>
+
+                <div class="settings-actions">
+                    <button type="button" class="btn-secondary" id="discardChanges">Discard Changes</button>
+                    <button type="button" class="btn-primary" id="saveConfig">Save Configuration</button>
+                </div>
+            </div>
+
+            <!-- Account Settings -->
+            <div class="settings-section">
+                <h3 class="settings-section-title"><span class="settings-icon">🔐</span> Account Settings</h3>
+                <p class="settings-description">Change your admin login credentials. Changes take effect immediately but
+                    reset when the server restarts.</p>
+
+                <form id="changePasswordForm" class="settings-form">
+                    <div class="settings-row two-col">
+                        <div class="settings-form-group">
+                            <label for="newUsername">New Username (optional)</label>
+                            <input type="text" id="newUsername" placeholder="Leave empty to keep current"
+                                autocomplete="off">
+                        </div>
+                        <div class="settings-form-group">
+                            <label for="currentPassword">Current Password *</label>
+                            <input type="password" id="currentPassword" required placeholder="Enter current password">
+                        </div>
+                    </div>
+
+                    <div class="settings-row two-col">
+                        <div class="settings-form-group">
+                            <label for="newPassword">New Password *</label>
+                            <input type="password" id="newPassword" required placeholder="Min 6 characters"
+                                minlength="6">
+                        </div>
+                        <div class="settings-form-group">
+                            <label for="confirmPassword">Confirm New Password *</label>
+                            <input type="password" id="confirmPassword" required placeholder="Re-enter new password">
+                        </div>
+                    </div>
+
+                    <div id="passwordChangeResult" class="settings-result" style="display:none;"></div>
+
+                    <div class="settings-actions">
+                        <button type="submit" class="btn-primary">Update Credentials</button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Version Footer -->
+            <div class="settings-version">
+                <p>v2.4.0-stable | <em>iCapture Smart Monitoring Systems Inc.</em></p>
+            </div>
         </div>
     </main>
 
@@ -243,6 +430,7 @@
     <!-- Toast Notifications -->
     <div class="toast" id="toast"></div>
 
+    <script src="js/admin_auth.js"></script>
     <script src="js/dashboard.js"></script>
 </body>
 
