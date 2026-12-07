@@ -79,3 +79,6 @@ pytest-cache-files-*/
 *.pt
 *.pth
 models/yolov5/
+
+# Generated document tooling dependencies
+.artifacts/program_listing/python_packages/
