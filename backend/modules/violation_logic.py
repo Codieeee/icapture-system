@@ -24,6 +24,30 @@ logger = get_logger('violation_logic')
 # Domain Models
 # ============================================
 
+import uuid
+from modules import storage_settings
+
+TRACKING_SESSION = uuid.uuid4().hex[:8]
+
+VIOLATION_TYPE_ALIASES = {
+    'no-helmet': 'no_helmet',
+    'improper-helmet': 'improper_helmet',
+    'improper helmet': 'improper_helmet',
+    # Legacy model name for an improperly worn/non-standard helmet.
+    'nutshell': 'improper_helmet',
+    'nutshell_helmet': 'improper_helmet',
+}
+
+
+def normalize_violation_type(value: str) -> str:
+    """Return the canonical violation type stored by iCapture."""
+    normalized = str(value or '').strip().lower()
+    return VIOLATION_TYPE_ALIASES.get(normalized, normalized)
+
+def build_tracking_key(camera_id: str, track_id: Any) -> str:
+    """Builds a camera-scoped and session-scoped tracking key."""
+    return f"{camera_id}:{track_id}:{TRACKING_SESSION}"
+
 @dataclass
 class Detection:
     """Value object representing a detection event"""
@@ -33,6 +57,10 @@ class Detection:
     timestamp: float
     plate_number: Optional[str] = None
     ocr_confidence: float = 0.0
+    tracking_id: Optional[str] = None
+
+    def __post_init__(self):
+        self.violation_type = normalize_violation_type(self.violation_type)
     
     @property
     def has_plate(self) -> bool:
@@ -85,20 +113,24 @@ class NoHelmetRule(ViolationRule):
         return 'no_helmet'
 
 
-class NutshellHelmetRule(ViolationRule):
-    """Rule for detecting riders with inadequate (nutshell) helmets"""
+class ImproperHelmetRule(ViolationRule):
+    """Rule for detecting riders wearing an improper helmet."""
     
     def __init__(self, min_confidence: float = 0.6):
         self.min_confidence = min_confidence
     
     def evaluate(self, detection: Detection) -> bool:
         return (
-            detection.violation_type == 'nutshell_helmet' and
+            detection.violation_type == 'improper_helmet' and
             detection.confidence >= self.min_confidence
         )
     
     def get_violation_type(self) -> str:
-        return 'nutshell_helmet'
+        return 'improper_helmet'
+
+
+# Backwards-compatible import name for older modules and tests.
+NutshellHelmetRule = ImproperHelmetRule
 
 
 # FUTURE: Easy to add new rules!
@@ -197,36 +229,50 @@ class DuplicationChecker:
         
         logger.info(f"DuplicationChecker initialized ({time_window}s window)")
     
-    def is_duplicate(self, plate_number: Optional[str], camera_id: Optional[str] = None) -> bool:
+    def get_effective_cooldown(self) -> int:
+        """Fetch latest cooldown window from storage_settings or fallback to self.time_window."""
+        try:
+            return int(storage_settings.get_setting('duplicate_cooldown_seconds', self.time_window))
+        except Exception:
+            return self.time_window
+
+    def is_duplicate(self, plate_number: Optional[str], camera_id: Optional[str] = None, tracking_id: Optional[str] = None) -> bool:
         """
-        Check if violation is duplicate
+        Check if violation is duplicate within configurable cooldown window.
         
         Args:
             plate_number: License plate number (primary key)
-            camera_id: Camera ID (fallback when no plate)
+            camera_id: Camera ID
+            tracking_id: Camera/session scoped tracking key (fallback when no plate)
         
         Returns:
-            True if duplicate within time window
+            True if duplicate within cooldown window
         """
-        # Use plate_number as key, or camera_id as fallback
-        tracking_key = plate_number if plate_number else (f"CAM_{camera_id}" if camera_id else None)
+        # Primary key: plate_number; Secondary key: tracking_id; Fallback: CAM_<camera_id>
+        if plate_number and plate_number.strip():
+            tracking_key = plate_number.strip()
+        elif tracking_id and tracking_id.strip():
+            tracking_key = tracking_id.strip()
+        elif camera_id:
+            tracking_key = f"CAM_{camera_id}"
+        else:
+            return False
         
-        if not tracking_key:
-            return False  # No key to track, allow logging
-        
-        # Check in-memory cache first (fast)
+        cooldown = self.get_effective_cooldown()
         current_time = time.time()
+
+        # Check in-memory cache first
         if tracking_key in self.recent_violations:
             last_time = self.recent_violations[tracking_key]
-            if (current_time - last_time) < self.time_window:
-                logger.debug(f"Duplicate violation prevented: {tracking_key}")
+            if (current_time - last_time) < cooldown:
+                logger.debug(f"Duplicate violation prevented: {tracking_key} (within {cooldown}s cooldown)")
                 return True
         
-        # Check database only for plate numbers (not camera-based tracking)
+        # Check database for plate numbers
         if plate_number and self.db_repository:
             db_duplicate = self.db_repository.check_recent_violation(
                 plate_number, 
-                self.time_window
+                cooldown
             )
             if db_duplicate:
                 self.recent_violations[tracking_key] = current_time
@@ -234,21 +280,36 @@ class DuplicationChecker:
         
         return False
     
-    def mark_logged(self, plate_number: Optional[str], camera_id: Optional[str] = None):
-        """Mark violation as logged using plate or camera_id as tracking key"""
-        tracking_key = plate_number if plate_number else (f"CAM_{camera_id}" if camera_id else None)
-        if tracking_key:
-            self.recent_violations[tracking_key] = time.time()
+    def mark_logged(self, plate_number: Optional[str], camera_id: Optional[str] = None, tracking_id: Optional[str] = None):
+        """Mark every available identity used before and after enrichment.
+
+        OCR can add a plate number after the initial duplicate check. Recording
+        only that new plate key would lose the camera fallback key used during
+        the check and allow the same queued rider to be stored again.
+        """
+        tracking_keys = set()
+        if plate_number and plate_number.strip():
+            tracking_keys.add(plate_number.strip())
+        if tracking_id and tracking_id.strip():
+            tracking_keys.add(tracking_id.strip())
+        # Camera-wide fallback is needed only when no per-rider identity was
+        # available. Otherwise it would suppress other riders on the same road.
+        if camera_id and not (tracking_id and tracking_id.strip()):
+            tracking_keys.add(f"CAM_{camera_id}")
+        logged_at = time.time()
+        for tracking_key in tracking_keys:
+            self.recent_violations[tracking_key] = logged_at
     
     def cleanup(self):
-        """Remove expired entries from cache"""
+        """Remove expired entries from cache based on effective cooldown"""
+        cooldown = self.get_effective_cooldown()
         current_time = time.time()
         expired = [
-            plate for plate, timestamp in self.recent_violations.items()
-            if (current_time - timestamp) > self.time_window
+            key for key, timestamp in self.recent_violations.items()
+            if (current_time - timestamp) > cooldown
         ]
-        for plate in expired:
-            del self.recent_violations[plate]
+        for key in expired:
+            del self.recent_violations[key]
 
 
 # ============================================
@@ -364,7 +425,7 @@ class ViolationManager:
             }
         
         # Step 2: Frame verification
-        tracking_key = detection.plate_number or f"NO_PLATE_{camera_info['camera_id']}"
+        tracking_key = detection.plate_number or detection.tracking_id or f"NO_PLATE_{camera_info['camera_id']}"
         if not self.verifier.add_detection(tracking_key):
             self.stats['verification_pending'] += 1
             return {
@@ -373,14 +434,15 @@ class ViolationManager:
                 'violation_code': None
             }
         
-        # Step 3: Duplicate check (ALWAYS check - use camera_id if no plate)
+        # Step 3: Duplicate check (ALWAYS check - plate, tracking_id, or camera_id)
         camera_id = camera_info.get('camera_id')
-        if self.deduplicator.is_duplicate(detection.plate_number, camera_id):
+        if self.deduplicator.is_duplicate(detection.plate_number, camera_id, detection.tracking_id):
             self.stats['duplicates_prevented'] += 1
             self.verifier.reset(tracking_key)  # Reset for next detection
+            cooldown_val = self.deduplicator.get_effective_cooldown()
             return {
                 'should_log': False,
-                'reason': f'Duplicate within {self.deduplicator.time_window}s',
+                'reason': f'Duplicate within {cooldown_val}s',
                 'violation_code': None
             }
         
@@ -397,8 +459,11 @@ class ViolationManager:
         """
         Evaluate all rules against detection
         
+        Args:
+            detection: Detection event
+        
         Returns:
-            First matching rule or None
+            Matching rule or None
         """
         for rule in self.rules:
             if rule.evaluate(detection):
@@ -421,8 +486,9 @@ class ViolationManager:
             self.stats['violations_logged'] += 1
             plate = violation_data.get('plate_number')
             camera_id = violation_data.get('camera_id')
-            # Always mark as logged (uses camera_id as fallback when no plate)
-            self.deduplicator.mark_logged(plate, camera_id)
+            tracking_id = violation_data.get('tracking_id')
+            # Always mark as logged (uses plate, tracking_id, or camera_id fallback)
+            self.deduplicator.mark_logged(plate, camera_id, tracking_id)
             logger.info(f"Violation logged: {violation_data.get('violation_type')} (ID: {violation_id})")
         
         return violation_id
@@ -450,9 +516,10 @@ def get_violation_manager(db_manager, config=None) -> ViolationManager:
     config = config or VIOLATION_CONFIG
     
     # Define active rules
+    helmet_confidence = config.get('helmet_confidence_threshold', 0.5)
     rules = [
-        NoHelmetRule(min_confidence=0.6),
-        NutshellHelmetRule(min_confidence=0.6),
+        NoHelmetRule(min_confidence=helmet_confidence),
+        ImproperHelmetRule(min_confidence=helmet_confidence),
         # DoubleRiderRule(min_confidence=0.7),  # Enable when detector supports it
     ]
     

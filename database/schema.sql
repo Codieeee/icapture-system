@@ -12,7 +12,7 @@ CREATE TABLE violations (
     id INT AUTO_INCREMENT PRIMARY KEY,
     violation_code VARCHAR(20) UNIQUE NOT NULL COMMENT 'Format: VL-YYYYMMDD-####',
     plate_number VARCHAR(20) DEFAULT NULL COMMENT 'License plate (null if not detected)',
-    violation_type ENUM('no_helmet', 'nutshell_helmet') NOT NULL,
+    violation_type ENUM('no_helmet', 'improper_helmet', 'nutshell_helmet') NOT NULL,
     
     -- Image paths
     rider_image_path VARCHAR(255) DEFAULT NULL COMMENT 'Path to rider face image',
@@ -49,15 +49,27 @@ CREATE TABLE violations (
 CREATE TABLE cameras (
     id INT AUTO_INCREMENT PRIMARY KEY,
     camera_id VARCHAR(50) UNIQUE NOT NULL,
+    camera_name VARCHAR(100) DEFAULT NULL,
     camera_type ENUM('wide_angle', 'plate') NOT NULL,
+    direction ENUM('eastbound', 'westbound') DEFAULT NULL,
+    pair_id VARCHAR(30) DEFAULT NULL,
+    pair_name VARCHAR(100) DEFAULT NULL,
     location VARCHAR(100) NOT NULL,
+    ip_address VARCHAR(45) DEFAULT NULL,
+    rtsp_port SMALLINT UNSIGNED DEFAULT NULL,
+    rtsp_path VARCHAR(255) DEFAULT NULL,
+    username VARCHAR(128) DEFAULT NULL,
+    password_encrypted TEXT DEFAULT NULL,
+    stream_type ENUM('main', 'sub') DEFAULT NULL,
     
     -- Stream configuration
     stream_url VARCHAR(255) NOT NULL COMMENT 'RTSP/USB path or device index',
     status ENUM('active', 'inactive', 'maintenance') DEFAULT 'active',
+    active_status TINYINT(1) NOT NULL DEFAULT 1,
     
     -- Monitoring metrics
     last_frame_time DATETIME DEFAULT NULL,
+    last_connection_time DATETIME DEFAULT NULL,
     total_violations INT DEFAULT 0,
     
     -- Installation info
@@ -68,7 +80,10 @@ CREATE TABLE cameras (
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     
     INDEX idx_status (status),
-    INDEX idx_location (location)
+    INDEX idx_cameras_active_status (active_status),
+    INDEX idx_location (location),
+    INDEX idx_cameras_pair (pair_id, camera_type),
+    INDEX idx_cameras_direction (direction)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================
@@ -106,24 +121,6 @@ CREATE TABLE admin_users (
     
     INDEX idx_username (username),
     INDEX idx_is_active (is_active)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
--- ============================================
--- Public users table (for portal access)
--- ============================================
-CREATE TABLE public_users (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    email VARCHAR(100) UNIQUE NOT NULL,
-    password_hash VARCHAR(255) NOT NULL,
-    full_name VARCHAR(100) NOT NULL,
-    plate_number VARCHAR(20) NOT NULL COMMENT 'Linked vehicle plate',
-    
-    is_active BOOLEAN DEFAULT TRUE,
-    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    
-    INDEX idx_email (email),
-    INDEX idx_plate_number (plate_number)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- ============================================

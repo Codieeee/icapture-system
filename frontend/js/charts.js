@@ -66,7 +66,7 @@ async function initTrendsChart() {
                     legend: {
                         display: true,
                         labels: {
-                            color: '#e2e8f0',
+                            color: '#334155',
                             font: { size: 12 }
                         }
                     },
@@ -84,7 +84,7 @@ async function initTrendsChart() {
                     y: {
                         beginAtZero: true,
                         ticks: {
-                            color: '#94a3b8',
+                            color: '#334155',
                             stepSize: 5
                         },
                         grid: {
@@ -92,7 +92,7 @@ async function initTrendsChart() {
                         }
                     },
                     x: {
-                        ticks: { color: '#94a3b8' },
+                        ticks: { color: '#334155' },
                         grid: { display: false }
                     }
                 }
@@ -155,7 +155,7 @@ async function initLocationsChart() {
                         display: true,
                         position: 'bottom',
                         labels: {
-                            color: '#e2e8f0',
+                            color: '#334155',
                             font: { size: 11 },
                             padding: 15,
                             usePointStyle: true

@@ -7,7 +7,7 @@ REFACTORED: Now uses SQLAlchemy connection pooling for production reliability
 
 import pymysql
 from pymysql import cursors
-from datetime import datetime
+from datetime import datetime, timedelta
 import json
 import sys
 from pathlib import Path
@@ -16,11 +16,13 @@ from sqlalchemy import text
 # Add parent directory to path for imports
 sys.path.append(str(Path(__file__).parent.parent))
 
-from config import DATABASE_CONFIG, generate_violation_code
+from config import (
+    DATABASE_CONFIG, EVIDENCE_STORAGE_CONFIG, generate_violation_code,
+)
 from utils.logger import get_logger
 
 # Import new connection pool module
-from modules.db_pool import get_db_session, execute_query, retry_on_db_error
+from modules.db_pool import get_db_session, execute_query, retry_on_db_error, engine
 
 logger = get_logger('database')
 
@@ -108,25 +110,78 @@ class DatabaseManager:
             int: Violation ID or None on error
         """
         try:
-            violation_code = generate_violation_code()
+            from modules import storage_settings
+            retention_days = int(storage_settings.get_setting('retention_days', 90))
+            retention_until = datetime.now() + timedelta(days=retention_days)
+
+            # Link the naturally recognized plate to the local LTO simulation
+            # before saving the violation. Compare normalized values so an OCR
+            # result such as ABC1234 still matches an LTO row stored as
+            # ABC-1234.
+            plate_number = violation_data.get('plate_number')
+            lto_data = None
+            lto_status = 'not_checked'
+            if plate_number:
+                normalized_plate = ''.join(
+                    char for char in str(plate_number).upper()
+                    if char.isalnum())
+                try:
+                    lto_data = execute_query(
+                        """
+                        SELECT owner_name, document_status, total_unpaid_fines
+                        FROM lto_owner_lookup
+                        WHERE REPLACE(REPLACE(UPPER(plate_number), '-', ''), ' ', '') = :plate
+                        LIMIT 1
+                        """,
+                        {'plate': normalized_plate},
+                        fetch_mode='one')
+                    lto_status = 'found' if lto_data else 'not_found'
+                except Exception as lookup_error:
+                    # A violation must still be preserved if the optional mock
+                    # LTO database is unavailable.
+                    logger.warning(
+                        'LTO lookup unavailable for plate %s: %s',
+                        plate_number, lookup_error)
+
+            # Evidence is saved before the database insert. Reuse that code so
+            # the row and both evidence filenames remain permanently linked.
+            violation_code = (
+                violation_data.get('violation_code') or
+                generate_violation_code()
+            )
             
             query = text("""
                 INSERT INTO violations (
-                    violation_code, plate_number, violation_type,
+                    violation_code, plate_number,
+                    lto_owner_name, lto_lookup_status,
+                    lto_document_status, lto_has_unpaid_fines,
+                    violation_type,
                     rider_image_path, plate_image_path,
                     camera_location, camera_id,
                     detection_confidence, ocr_confidence,
-                    violation_datetime, notes
+                    violation_datetime, notes,
+                    evidence_size, tracking_id, evidence_status,
+                    retention_until, is_preserved, is_under_review
                 ) VALUES (
-                    :code, :plate, :type, :rider_img, :plate_img,
-                    :location, :cam_id, :det_conf, :ocr_conf, :datetime, :notes
+                    :code, :plate,
+                    :lto_owner, :lto_status, :lto_documents, :lto_unpaid,
+                    :type, :rider_img, :plate_img,
+                    :location, :cam_id, :det_conf, :ocr_conf, :datetime, :notes,
+                    :evidence_size, :tracking_id, 'active',
+                    :retention_until, :is_preserved, FALSE
                 )
             """)
             
             with get_db_session() as session:
                 result = session.execute(query, {
                     'code': violation_code,
-                    'plate': violation_data.get('plate_number'),
+                    'plate': plate_number,
+                    'lto_owner': lto_data.get('owner_name') if lto_data else None,
+                    'lto_status': lto_status,
+                    'lto_documents': (
+                        lto_data.get('document_status') if lto_data else None),
+                    'lto_unpaid': bool(
+                        lto_data and lto_data.get('total_unpaid_fines', 0) > 0),
                     'type': violation_data['violation_type'],
                     'rider_img': violation_data.get('rider_image_path'),
                     'plate_img': violation_data.get('plate_image_path'),
@@ -135,7 +190,13 @@ class DatabaseManager:
                     'det_conf': violation_data.get('detection_confidence'),
                     'ocr_conf': violation_data.get('ocr_confidence'),
                     'datetime': datetime.now(),
-                    'notes': violation_data.get('notes')
+                    'notes': violation_data.get('notes'),
+                    'evidence_size': violation_data.get('evidence_size'),
+                    'tracking_id': violation_data.get('tracking_id'),
+                    'retention_until': retention_until,
+                    'is_preserved': bool(
+                        EVIDENCE_STORAGE_CONFIG.get(
+                            'preserve_all_evidence', True)),
                 })
                 
                 violation_id = result.lastrowid
@@ -240,6 +301,36 @@ class DatabaseManager:
             return True
         except Exception as e:
             logger.error(f"Error updating violation status: {e}")
+            return False
+
+    def update_violation(self, violation_id, status=None, notes=None,
+                         plate_number=None, update_plate=False):
+        """Update editable violation fields in a single query."""
+        try:
+            assignments = []
+            params = {'id': violation_id}
+
+            if status is not None:
+                assignments.append('status = :status')
+                params['status'] = status
+            if notes is not None:
+                assignments.append('notes = :notes')
+                params['notes'] = notes
+            if update_plate:
+                assignments.append('plate_number = :plate_number')
+                params['plate_number'] = plate_number
+
+            if not assignments:
+                return True
+
+            execute_query(
+                f"UPDATE violations SET {', '.join(assignments)} WHERE id = :id",
+                params,
+                fetch_mode='none')
+            logger.info("Violation %s details updated", violation_id)
+            return True
+        except Exception as e:
+            logger.error(f"Error updating violation: {e}")
             return False
     
     @retry_on_db_error(max_retries=2, base_delay=0.3)
@@ -354,6 +445,155 @@ class DatabaseManager:
             }, fetch_mode='none')
         except Exception as e:
             logger.error(f"Error inserting log: {e}")
+
+    # ============================================
+    # Storage Management Operations
+    # ============================================
+
+    def set_preservation(self, violation_id: int, is_preserved: bool, admin_user: str = None) -> tuple:
+        """
+        Sets or removes evidence preservation using deterministic row locking (FOR UPDATE).
+        If evidence is already expired, preservation is rejected with 409 Conflict.
+        Returns: (success: bool, status_code: int, message: str)
+        """
+        conn = engine.raw_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT id, evidence_status, is_preserved
+                FROM violations
+                WHERE id = %s
+                FOR UPDATE
+            """, (violation_id,))
+            row = cursor.fetchone()
+            if not row:
+                cursor.close()
+                conn.close()
+                return False, 404, "Violation not found"
+
+            v_id, status, current_preserved = row
+            if is_preserved and status == 'expired':
+                cursor.close()
+                conn.close()
+                return False, 409, "Evidence has already expired and been removed. Preservation is no longer applicable."
+
+            cursor.execute("""
+                UPDATE violations
+                SET is_preserved = %s
+                WHERE id = %s
+            """, (is_preserved, violation_id))
+
+            action = 'evidence_preserved' if is_preserved else 'preservation_removed'
+            cursor.execute("""
+                INSERT INTO audit_logs (admin_user, action, target_type, target_id, details, created_at)
+                VALUES (%s, %s, 'violation', %s, %s, NOW())
+            """, (admin_user, action, violation_id, json.dumps({
+                'violation_id': violation_id,
+                'is_preserved': is_preserved,
+                'admin_user': admin_user
+            })))
+
+            conn.commit()
+            cursor.close()
+            conn.close()
+            msg = "Evidence preserved successfully" if is_preserved else "Preservation removed"
+            return True, 200, msg
+        except Exception as e:
+            logger.error(f"Error updating preservation for violation {violation_id}: {e}")
+            try:
+                conn.rollback()
+                conn.close()
+            except:
+                pass
+            return False, 500, str(e)
+
+    def set_under_review(self, violation_id: int, is_under_review: bool, admin_user: str = None) -> tuple:
+        """
+        Sets or removes under-review status using deterministic row locking (FOR UPDATE).
+        Returns: (success: bool, status_code: int, message: str)
+        """
+        conn = engine.raw_connection()
+        try:
+            cursor = conn.cursor()
+            cursor.execute("""
+                SELECT id, evidence_status, is_under_review
+                FROM violations
+                WHERE id = %s
+                FOR UPDATE
+            """, (violation_id,))
+            row = cursor.fetchone()
+            if not row:
+                cursor.close()
+                conn.close()
+                return False, 404, "Violation not found"
+
+            cursor.execute("""
+                UPDATE violations
+                SET is_under_review = %s
+                WHERE id = %s
+            """, (is_under_review, violation_id))
+
+            action = 'review_started' if is_under_review else 'review_ended'
+            cursor.execute("""
+                INSERT INTO audit_logs (admin_user, action, target_type, target_id, details, created_at)
+                VALUES (%s, %s, 'violation', %s, %s, NOW())
+            """, (admin_user, action, violation_id, json.dumps({
+                'violation_id': violation_id,
+                'is_under_review': is_under_review,
+                'admin_user': admin_user
+            })))
+
+            conn.commit()
+            cursor.close()
+            conn.close()
+            msg = "Violation marked under review" if is_under_review else "Review flag cleared"
+            return True, 200, msg
+        except Exception as e:
+            logger.error(f"Error updating review status for violation {violation_id}: {e}")
+            try:
+                conn.rollback()
+                conn.close()
+            except:
+                pass
+            return False, 500, str(e)
+
+    def get_audit_logs(self, limit: int = 50, offset: int = 0, action: str = None, target_type: str = None) -> list:
+        """Retrieves paginated audit log entries with optional filters."""
+        try:
+            query = "SELECT * FROM audit_logs WHERE 1=1"
+            params = {}
+            if action:
+                query += " AND action = :action"
+                params['action'] = action
+            if target_type:
+                query += " AND target_type = :target_type"
+                params['target_type'] = target_type
+
+            query += " ORDER BY created_at DESC LIMIT :limit OFFSET :offset"
+            params['limit'] = limit
+            params['offset'] = offset
+
+            return execute_query(query, params, fetch_mode='all')
+        except Exception as e:
+            logger.error(f"Error fetching audit logs: {e}")
+            return []
+
+    def log_audit(self, action: str, target_type: str = None, target_id: int = None, details: dict = None, admin_user: str = None):
+        """Creates an audit log entry."""
+        try:
+            query = """
+                INSERT INTO audit_logs (admin_user, action, target_type, target_id, details, created_at)
+                VALUES (:admin_user, :action, :target_type, :target_id, :details, NOW())
+            """
+            execute_query(query, {
+                'admin_user': admin_user,
+                'action': action,
+                'target_type': target_type,
+                'target_id': target_id,
+                'details': json.dumps(details) if details else None
+            }, fetch_mode='none')
+        except Exception as e:
+            logger.error(f"Error writing audit log: {e}")
 
 # Singleton instance
 _db_manager = None

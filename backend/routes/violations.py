@@ -5,6 +5,7 @@ CRUD operations for violation records
 
 from flask import Blueprint, request, jsonify
 from datetime import datetime
+import re
 import sys
 from pathlib import Path
 
@@ -12,12 +13,14 @@ sys.path.append(str(Path(__file__).parent.parent))
 
 from modules.database import get_database
 from utils.logger import get_logger
+from utils.auth import admin_required, csrf_protect
 
 logger = get_logger('routes_violations')
 
 violations_bp = Blueprint('violations', __name__, url_prefix='/api/violations')
 
 @violations_bp.route('/', methods=['GET'])
+@admin_required
 def get_violations():
     """
     Get list of violations with optional filters
@@ -27,7 +30,7 @@ def get_violations():
         - date_from: YYYY-MM-DD
         - date_to: YYYY-MM-DD
         - location: camera location
-        - type: no_helmet|nutshell_helmet
+        - type: no_helmet|improper_helmet
         - limit: max records (default 20)
         - offset: pagination offset (default 0)
     """
@@ -80,6 +83,7 @@ def get_violations():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 @violations_bp.route('/<int:violation_id>', methods=['GET'])
+@admin_required
 def get_violation(violation_id):
     """Get single violation by ID"""
     try:
@@ -100,26 +104,54 @@ def get_violation(violation_id):
         return jsonify({'success': False, 'error': str(e)}), 500
 
 @violations_bp.route('/<int:violation_id>', methods=['PUT'])
+@admin_required
+@csrf_protect
 def update_violation(violation_id):
     """
-    Update violation status and notes
+    Update violation status, notes, or a manually verified plate number.
     Body: {
-        "status": "pending|verified|dismissed|issued",
-        "notes": "optional notes"
+        "status": "pending|verified|dismissed|issued" (optional),
+        "notes": "optional notes",
+        "plate_number": "manually verified plate" (optional)
     }
     """
     try:
         data = request.get_json()
         
-        if not data or 'status' not in data:
-            return jsonify({'success': False, 'error': 'Status is required'}), 400
-        
+        if not data or not any(key in data for key in ('status', 'notes', 'plate_number')):
+            return jsonify({'success': False, 'error': 'No update fields supplied'}), 400
+
         db = get_database()
-        success = db.update_violation_status(
+        violation = db.get_violation_by_id(violation_id)
+        if not violation:
+            return jsonify({'success': False, 'error': 'Violation not found'}), 404
+
+        update_plate = 'plate_number' in data
+        plate_number = violation.get('plate_number')
+        if update_plate:
+            plate_number = re.sub(
+                r'[^A-Z0-9]', '', str(data.get('plate_number') or '').upper())
+            if not re.fullmatch(r'[A-Z0-9]{5,8}', plate_number):
+                return jsonify({
+                    'success': False,
+                    'error': 'Plate number must contain 5 to 8 letters or digits'
+                }), 400
+
+        status = data.get('status')
+        if status not in (None, 'pending', 'verified', 'dismissed', 'issued'):
+            return jsonify({'success': False, 'error': 'Invalid status'}), 400
+        if status in ('verified', 'issued') and not plate_number:
+            return jsonify({
+                'success': False,
+                'error': 'Verify and save the plate number before issuing a citation'
+            }), 400
+
+        success = db.update_violation(
             violation_id,
-            data['status'],
-            data.get('notes')
-        )
+            status=status,
+            notes=data.get('notes') if 'notes' in data else None,
+            plate_number=plate_number,
+            update_plate=update_plate)
         
         if success:
             return jsonify({'success': True, 'message': 'Violation updated'}), 200
@@ -130,6 +162,7 @@ def update_violation(violation_id):
         return jsonify({'success': False, 'error': str(e)}), 500
 
 @violations_bp.route('/search', methods=['GET'])
+@admin_required
 def search_violations():
     """
     Search violations by plate number
@@ -161,6 +194,7 @@ def search_violations():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 @violations_bp.route('/stats', methods=['GET'])
+@admin_required
 def get_stats():
     """
     Get violation statistics

@@ -61,6 +61,8 @@ node_modules/
 # Python cache
 *.pyc
 __pycache__/
+.pytest_cache/
+pytest-cache-files-*/
 
 # Temporary files
 *.tmp

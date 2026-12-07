@@ -12,12 +12,14 @@ sys.path.append(str(Path(__file__).parent.parent))
 
 from modules.database import get_database
 from utils.logger import get_logger
+from utils.auth import admin_required
 
 logger = get_logger('routes_dashboard')
 
 dashboard_bp = Blueprint('dashboard', __name__, url_prefix='/api/dashboard')
 
 @dashboard_bp.route('/stats', methods=['GET'])
+@admin_required
 def get_dashboard_stats():
     """Get real-time dashboard statistics"""
     try:
@@ -47,7 +49,10 @@ def get_dashboard_stats():
                 'today': {
                     'total_violations': today_stats.get('total_violations', 0),
                     'no_helmet': today_stats.get('by_type', {}).get('no_helmet', 0),
-                    'nutshell_helmet': today_stats.get('by_type', {}).get('nutshell_helmet', 0),
+                    'improper_helmet': (
+                        today_stats.get('by_type', {}).get('improper_helmet', 0) +
+                        today_stats.get('by_type', {}).get('nutshell_helmet', 0)
+                    ),
                     'pending': today_stats.get('by_status', {}).get('pending', 0),
                     'verified': today_stats.get('by_status', {}).get('verified', 0)
                 },
@@ -67,6 +72,7 @@ def get_dashboard_stats():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 @dashboard_bp.route('/recent', methods=['GET'])
+@admin_required
 def get_recent_violations():
     """Get most recent violations for live monitoring"""
     try:
@@ -89,6 +95,7 @@ def get_recent_violations():
         return jsonify({'success': False, 'error': str(e)}), 500
 
 @dashboard_bp.route('/hourly', methods=['GET'])
+@admin_required
 def get_hourly_distribution():
     """Get hourly violation distribution for today"""
     try:

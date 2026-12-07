@@ -17,7 +17,11 @@ from datetime import datetime
 # Add current directory to path
 sys.path.append(str(Path(__file__).parent))
 
-from config import FLASK_CONFIG, CORS_CONFIG
+from config import (
+    FLASK_CONFIG, CORS_CONFIG, MOTORCYCLE_GATE_CONFIG, PERFORMANCE_CONFIG,
+    PLATE_DETECTION_CONFIG,
+    TEMP_FORCE_RECORDED_VIOLATION_TYPE, TEMP_BYPASS_MOTORCYCLE_GATE,
+)
 from utils.logger import get_logger
 from modules.database import get_database
 from modules.db_pool import dispose_pool, check_database_health
@@ -26,17 +30,19 @@ from modules.frame_sync import get_synchronizer, FramePair
 from modules.helmet_detection_unified import get_detector
 from modules.face_capture import get_face_capture
 from modules.plate_recognition import get_recognizer
+from modules.motorcycle_detector import get_motorcycle_detector
 from modules.violation_logic import get_violation_manager, Detection as ViolationDetection
 
 # Import route blueprints
 from routes.violations import violations_bp
 from routes.dashboard import dashboard_bp
-from routes.cameras import cameras_bp, set_video_manager
+from routes.cameras import cameras_bp, set_video_manager, set_ip_camera_manager
+from modules.ip_camera_manager import IPCameraManager
+from modules.rider_tracker import RiderTracker
 from routes.lto import lto_bp
-from routes.public_portal import public_bp
-from routes.auth import auth_bp
-from routes.user_dashboard import user_dashboard_bp
 from routes.admin_auth import admin_auth_bp
+from routes.storage import storage_bp
+from modules.maintenance import start_maintenance_worker, stop_maintenance_worker
 
 logger = get_logger('app')
 
@@ -58,20 +64,42 @@ app.register_blueprint(violations_bp)
 app.register_blueprint(dashboard_bp)
 app.register_blueprint(cameras_bp)
 app.register_blueprint(lto_bp)
-app.register_blueprint(public_bp)
-app.register_blueprint(auth_bp)
-app.register_blueprint(user_dashboard_bp)
 app.register_blueprint(admin_auth_bp)
+app.register_blueprint(storage_bp)
+
+rider_tracker = RiderTracker()
 
 # ============================================
-# Static Image Serving for Violation Evidence
+# Static Image Serving for Violation Evidence (Secured)
 # ============================================
 from config import DATA_DIR
+from flask import abort
+
+ALLOWED_IMAGE_DIRS = {'violations', 'evidence', 'archive'}
 
 @app.route('/api/images/<path:subpath>')
 def serve_violation_image(subpath):
-    """Serve violation images (faces, plates)"""
-    return send_from_directory(str(DATA_DIR), subpath)
+    """Serve violation images (faces, plates) with strict Path traversal protection"""
+    try:
+        data_dir_resolved = Path(DATA_DIR).resolve()
+        candidate = (DATA_DIR / subpath).resolve()
+        # Enforce path containment using Path.relative_to
+        relative = candidate.relative_to(data_dir_resolved)
+    except (ValueError, OSError):
+        abort(403)
+
+    top_dir = relative.parts[0] if relative.parts else None
+    if top_dir not in ALLOWED_IMAGE_DIRS:
+        abort(403)
+
+    # Require admin session for archived evidence
+    if top_dir == 'archive' and not session.get('admin_logged_in'):
+        abort(401)
+
+    if not candidate.is_file():
+        abort(404)
+
+    return send_from_directory(str(candidate.parent), candidate.name)
 
 #============================================
 # Queue-Based Architecture
@@ -83,8 +111,10 @@ ai_processing_queue = queue.Queue(maxsize=50)  # Increased to prevent queue full
 
 # Global instances
 video_manager = None
+ip_camera_manager = None
 frame_synchronizer = None
 helmet_detector = None
+motorcycle_detector = None
 face_capture = None
 plate_recognizer = None
 violation_manager = None
@@ -98,11 +128,31 @@ logging_thread = None
 
 def initialize_system():
     """Initialize all system components"""
-    global video_manager, frame_synchronizer, helmet_detector, face_capture, plate_recognizer, violation_manager
+    global video_manager, ip_camera_manager, frame_synchronizer, helmet_detector, motorcycle_detector, face_capture, plate_recognizer, violation_manager
     
     logger.info("Initializing iCapture System with queue-based architecture...")
     
     try:
+        # Ultralytics/PyTorch defaults to using most CPU cores.  Reserve CPU
+        # capacity for the RTSP/FFmpeg reader threads so live previews continue
+        # to drain while inference is running.
+        try:
+            import torch
+            if not torch.cuda.is_available():
+                torch_threads = max(
+                    1, int(PERFORMANCE_CONFIG.get('cpu_torch_threads', 2)))
+                torch.set_num_threads(torch_threads)
+                try:
+                    torch.set_num_interop_threads(1)
+                except RuntimeError:
+                    # PyTorch only permits changing this before parallel work
+                    # starts. A warm/reloader process may already have done so.
+                    pass
+                logger.info(
+                    f"CPU inference limited to {torch_threads} PyTorch threads")
+        except Exception as exc:
+            logger.warning(f"Unable to apply CPU inference limits: {exc}")
+
         # Initialize database with connection pooling
         db = get_database()
         health = check_database_health()
@@ -119,6 +169,16 @@ def initialize_system():
         # Initialize video capture
         video_manager = VideoCaptureManager()
         set_video_manager(video_manager)
+        # Sampling at the global 15 FPS for every IP camera multiplies the AI
+        # workload by the camera count.  Keep inference bounded so live capture
+        # and preview threads remain responsive.
+        ip_camera_manager = IPCameraManager(
+            ai_fps=min(PERFORMANCE_CONFIG['processing_fps'], 1))
+        set_ip_camera_manager(ip_camera_manager)
+        try:
+            ip_camera_manager.start_active()
+        except Exception as exc:
+            logger.warning(f"Managed RTSP cameras not started: {type(exc).__name__}")
         if video_manager.start_cameras():
             logger.info("✓ Cameras started")
         else:
@@ -127,6 +187,14 @@ def initialize_system():
         # Initialize AI modules
         helmet_detector = get_detector()
         logger.info("✓ Helmet detector loaded")
+        
+        # Initialize motorcycle detection gate
+        if MOTORCYCLE_GATE_CONFIG.get('enabled', True):
+            motorcycle_detector = get_motorcycle_detector()
+            logger.info("✓ Motorcycle detection gate ENABLED (captures only riders on motorcycles)")
+        else:
+            motorcycle_detector = None
+            logger.info("⚠ Motorcycle detection gate DISABLED (all helmet violations captured)")
         
         face_capture = get_face_capture()
         logger.info("✓ Face capture initialized")
@@ -165,6 +233,8 @@ def frame_capture_loop():
     logger.info("Frame capture thread started (HIGH PRIORITY)")
     frame_count = 0
     start_time = time.time()
+    capture_interval = 1 / 30
+    next_capture_at = time.monotonic()
     
     while processing_active:
         try:
@@ -193,6 +263,20 @@ def frame_capture_loop():
                         frame_queue.put_nowait(pair)  # Add newest
                     except queue.Empty:
                         pass
+
+            # Managed RTSP workers use the existing bounded Capture -> AI queue.
+            if ip_camera_manager:
+                for ip_frame, plate_frame, plate_frames, camera_info, synchronized in ip_camera_manager.paired_ai_frames():
+                    # Each main feed is paired only with the configured plate
+                    # camera for the same road direction.
+                    ip_pair = FramePair(wide_frame=ip_frame, plate_frame=plate_frame,
+                                        timestamp=time.time(), plate_frames=plate_frames,
+                                        camera_info=camera_info,
+                                        is_synchronized=synchronized)
+                    try:
+                        frame_queue.put_nowait(ip_pair)
+                    except queue.Full:
+                        break
             
             frame_count += 1
             
@@ -204,8 +288,16 @@ def frame_capture_loop():
                 frame_count = 0
                 start_time = time.time()
             
-            # Minimal delay to achieve ~30 FPS capture
-            time.sleep(0.033)  # ~30 FPS
+            # Keep a fixed 30 Hz schedule. A full 33 ms sleep after the work
+            # makes processing time accumulate and reports an artificially
+            # low 12-22 FPS even when the RTSP readers themselves are healthy.
+            next_capture_at += capture_interval
+            remaining = next_capture_at - time.monotonic()
+            if remaining > 0:
+                time.sleep(remaining)
+            else:
+                # Do not try to replay missed iterations in a tight loop.
+                next_capture_at = time.monotonic()
             
         except Exception as e:
             logger.error(f"Frame capture error: {e}")
@@ -228,6 +320,18 @@ def ai_processing_loop():
     
     logger.info("AI processing thread started (CPU INTENSIVE)")
     processing_count = 0
+    cpu_interval = 0.0
+    try:
+        import torch
+        if not torch.cuda.is_available():
+            cpu_fps = max(
+                0.1, float(PERFORMANCE_CONFIG.get('cpu_processing_fps', 0.5)))
+            cpu_interval = 1.0 / cpu_fps
+            logger.info(
+                f"CPU AI rate limited to {cpu_fps:g} FPS "
+                f"({cpu_interval:.1f}s interval)")
+    except Exception as exc:
+        logger.warning(f"Unable to determine AI rate limit: {exc}")
     
     while processing_active:
         try:
@@ -241,6 +345,74 @@ def ai_processing_loop():
             
             # Run helmet detection (BLOCKING - but doesn't block capture!)
             detection_result = helmet_detector.process_frame(pair.wide_frame)
+
+            # Build motorcycle motion history on every sampled frame. Helmet
+            # classification can flicker between with/no helmet; waiting for
+            # a violation frame to start tracking leaves the gate at 1/4 and
+            # misses a moving rider before the next no-helmet observation.
+            observed_motorcycles = None
+            camera_id = (getattr(pair, 'camera_info', None) or {}).get(
+                'camera_id')
+            if (motorcycle_detector is not None and
+                    not TEMP_BYPASS_MOTORCYCLE_GATE):
+                observed_motorcycles = motorcycle_detector.observe_motorcycles(
+                    pair.wide_frame, camera_id=camera_id)
+            
+            # ============================================
+            # MOTORCYCLE GATE: Filter violations to only riders on motorcycles
+            # ============================================
+            if (detection_result['has_violation'] and
+                    motorcycle_detector is not None and
+                    not TEMP_BYPASS_MOTORCYCLE_GATE):
+                filtered_detections, motorcycles, gate_stats = (
+                    motorcycle_detector.filter_violations_by_motorcycle(
+                        detection_result['detections'], pair.wide_frame,
+                        camera_id=camera_id,
+                        motorcycles=observed_motorcycles,
+                    )
+                )
+                # Update detection result with filtered data
+                detection_result['detections'] = filtered_detections
+                detection_result['has_violation'] = any(
+                    d.get('is_violation', False) for d in filtered_detections
+                )
+                detection_result['best_violation'] = None
+                if detection_result['has_violation']:
+                    violations_only = [d for d in filtered_detections if d.get('is_violation')]
+                    detection_result['best_violation'] = max(
+                        violations_only, key=lambda x: x['confidence']
+                    )
+                
+                if gate_stats['violations_filtered_out'] > 0:
+                    logger.info(
+                        f"Motorcycle gate filtered {gate_stats['violations_filtered_out']} "
+                        f"non-motorcycle violation(s), "
+                        f"{gate_stats['violations_on_motorcycle']} confirmed on motorcycle"
+                    )
+            elif detection_result['has_violation'] and TEMP_BYPASS_MOTORCYCLE_GATE:
+                logger.warning(
+                    'TEMP RECORDING MODE: motorcycle gate bypassed for %d '
+                    'confirmed helmet violation candidate(s)',
+                    sum(1 for item in detection_result['detections']
+                        if item.get('is_violation', False)))
+
+            # Assign an independent identity to every confirmed rider. This
+            # permits multiple violating riders while deduplicating repeated
+            # frames of the same rider.
+            confirmed_violations = [
+                detection for detection in detection_result['detections']
+                if detection.get('is_violation', False)
+            ]
+            rider_tracker.assign(
+                camera_id, confirmed_violations, pair.wide_frame.shape)
+
+            # Publish the same AI result to the live preview.  This does not run
+            # a second detector and therefore adds negligible inference cost.
+            camera_info = getattr(pair, 'camera_info', None)
+            if ip_camera_manager and camera_info and camera_info.get('camera_id'):
+                ip_camera_manager.update_detections(
+                    camera_info['camera_id'], detection_result.get('detections', []),
+                    pair.wide_frame.shape[:2])
             
             if detection_result['has_violation']:
                 # Get ALL violations, not just best (supports multi-rider capture)
@@ -250,31 +422,33 @@ def ai_processing_loop():
                 
                 # Process EACH violation separately
                 for violation in all_violations:
+                    original_violation_type = violation['class_name']
+                    recorded_violation_type = original_violation_type
+                    if TEMP_FORCE_RECORDED_VIOLATION_TYPE == 'improper_helmet':
+                        recorded_violation_type = 'improper_helmet'
+                        if original_violation_type != recorded_violation_type:
+                            logger.info(
+                                'TEMP RECORDING LABEL: %s -> improper_helmet',
+                                original_violation_type)
                     # Convert to Detection object for clean architecture
                     detection = ViolationDetection(
-                        violation_type=violation['class_name'],
+                        violation_type=recorded_violation_type,
                         confidence=violation['confidence'],
                         bbox=violation['bbox'],
-                        timestamp=pair.timestamp
+                        timestamp=pair.timestamp,
+                        tracking_id=violation.get('tracking_id'),
                     )
-                    
-                    # Recognize plate (BLOCKING - if plate frame available)
-                    if pair.has_both_cameras:
-                        temp_code = f"TEMP-{int(time.time()*1000)}"
-                        plate_result = plate_recognizer.recognize_plate(
-                            pair.plate_frame,
-                            violation_code=temp_code,
-                            save_image_file=False
-                        )
-                        
-                        detection.plate_number = plate_result.get('plate_number')
-                        detection.ocr_confidence = plate_result.get('confidence', 0.0)
                     
                     # Add to logging queue with all context
                     ai_result = {
                         'detection': detection,
                         'pair': pair,
                         'best_violation': violation,  # Use current violation
+                        'original_violation_type': original_violation_type,
+                        # Monotonic marker used by the downstream plate camera.
+                        # Only frames captured after this violation may be OCR
+                        # candidates for the event.
+                        'plate_capture_started_at': time.monotonic(),
                         'processing_time': time.time() - start_time
                     }
                     
@@ -291,6 +465,13 @@ def ai_processing_loop():
             if processing_count % 50 == 0:
                 elapsed = time.time() - start_time
                 logger.info(f"AI processing latency: {elapsed*1000:.1f}ms")
+
+            # Do not let back-to-back CPU inference starve the RTSP decoder.
+            # The bounded capture queue already drops stale frames, so waiting
+            # here reduces load without introducing an accumulating delay.
+            remaining = cpu_interval - (time.time() - start_time)
+            if remaining > 0:
+                time.sleep(remaining)
             
         except Exception as e:
             logger.error(f"AI processing error: {e}")
@@ -326,7 +507,7 @@ def logging_loop():
             best_violation = result['best_violation']
             
             # Get camera info (TODO: make dynamic based on config)
-            camera_info = {
+            camera_info = pair.camera_info or {
                 'camera_id': 'CAM-WA-001',
                 'location': 'National Road, Odiongan'
             }
@@ -336,7 +517,88 @@ def logging_loop():
             
             if decision['should_log']:
                 violation_code = decision['violation_code']
-                
+
+                # OCR is intentionally performed here, after verification and
+                # deduplication. It no longer blocks the real-time helmet AI
+                # thread or runs for detections that will not be stored.
+                plate_image_path = None
+                selected_plate_frame = None
+                plate_detection_confidence = 0.0
+                plate_detection_source = None
+                pair_id = camera_info.get('pair_id')
+                capture_started_at = result.get('plate_capture_started_at')
+                candidates = []
+                if pair_id and ip_camera_manager and capture_started_at is not None:
+                    wait_timeout = max(0.0, float(
+                        PLATE_DETECTION_CONFIG.get(
+                            'event_wait_timeout_seconds', 10.0)))
+                    post_capture = max(0.0, float(
+                        PLATE_DETECTION_CONFIG.get(
+                            'post_detection_capture_seconds', 1.5)))
+                    pre_capture = max(0.0, float(
+                        PLATE_DETECTION_CONFIG.get(
+                            'pre_detection_capture_seconds', 1.0)))
+                    wait_deadline = capture_started_at + wait_timeout
+                    inspected_count = 0
+                    plate_detected_at = None
+
+                    # The plate RTSP worker continues sampling independently.
+                    # Poll only new post-violation samples and stop waiting as
+                    # soon as the trained plate detector sees an arrival.
+                    while processing_active and time.monotonic() < wait_deadline:
+                        now_mono = time.monotonic()
+                        event_frames = ip_camera_manager.triggered_plate_frames(
+                            pair_id, capture_started_at, now_mono)
+                        if len(event_frames) > inspected_count:
+                            new_frames = event_frames[:len(event_frames) - inspected_count]
+                            inspected_count = len(event_frames)
+                            if any(plate_recognizer.has_plate_candidate(frame)
+                                   for frame in new_frames):
+                                plate_detected_at = now_mono
+                                break
+                        time.sleep(0.2)
+
+                    if plate_detected_at is not None:
+                        capture_ended_at = plate_detected_at + post_capture
+                        while processing_active:
+                            remaining = capture_ended_at - time.monotonic()
+                            if remaining <= 0:
+                                break
+                            time.sleep(min(0.2, remaining))
+                        capture_window_start = max(
+                            capture_started_at, plate_detected_at - pre_capture)
+                        candidates = ip_camera_manager.triggered_plate_frames(
+                            pair_id, capture_window_start, capture_ended_at)
+                        logger.info(
+                            'Plate arrival triggered OCR burst with %d frame(s)',
+                            len(candidates))
+                    else:
+                        # Do not save an arbitrary full plate-camera frame when
+                        # no plate ever entered the triggered event window.
+                        logger.warning(
+                            'No plate arrival detected within %.1fs for pair %s',
+                            wait_timeout, pair_id)
+                elif pair.has_both_cameras:
+                    # Backward compatibility for the legacy fixed-camera path,
+                    # which already provides a timestamp-synchronized pair.
+                    candidates = [pair.plate_frame]
+
+                if candidates:
+                    plate_result = plate_recognizer.recognize_best_frame(
+                        candidates,
+                        violation_code=violation_code,
+                        save_image_file=True)
+                    selected_plate_frame = plate_result.get('source_frame')
+                    detection.plate_number = plate_result.get('plate_number')
+                    detection.ocr_confidence = plate_result.get('confidence', 0.0)
+                    plate_detection_confidence = plate_result.get(
+                        'plate_detection_confidence', 0.0)
+                    plate_detection_source = plate_result.get('detection_source')
+                    plate_image_path = plate_result.get('plate_image_path')
+                    if plate_image_path is None and selected_plate_frame is not None:
+                        plate_image_path = plate_recognizer.save_plate_candidate(
+                            selected_plate_frame, violation_code)
+
                 # Capture rider face (BLOCKING I/O)
                 face_result = face_capture.capture_and_save(
                     pair.wide_frame,
@@ -344,18 +606,24 @@ def logging_loop():
                     violation_code
                 )
                 
-                # Save plate image if detected (BLOCKING I/O)
-                plate_image_path = None
-                if detection.has_plate and pair.has_both_cameras:
-                    plate_result_final = plate_recognizer.recognize_plate(
-                        pair.plate_frame,
-                        violation_code=violation_code,
-                        save_image_file=True
-                    )
-                    plate_image_path = plate_result_final.get('plate_image_path')
-                
+                # Calculate total evidence size
+                face_size = face_result.get('file_size', 0)
+                plate_size = 0
+                if plate_image_path:
+                    try:
+                        clean_p = plate_image_path.replace('\\', '/')
+                        if clean_p.startswith('/api/images/'):
+                            clean_p = clean_p[len('/api/images/'):]
+                        p_file = (DATA_DIR / clean_p).resolve()
+                        if p_file.is_file():
+                            plate_size = p_file.stat().st_size
+                    except Exception:
+                        plate_size = 0
+                total_evidence_size = face_size + plate_size
+
                 # Build violation data
                 violation_data = {
+                    'violation_code': violation_code,
                     'violation_type': detection.violation_type,
                     'plate_number': detection.plate_number,
                     'rider_image_path': face_result.get('filepath'),
@@ -364,7 +632,15 @@ def logging_loop():
                     'camera_id': camera_info['camera_id'],
                     'detection_confidence': detection.confidence,
                     'ocr_confidence': detection.ocr_confidence,
-                    'notes': f"AI latency: {result['processing_time']:.3f}s"
+                    'notes': (
+                        f"AI latency: {result['processing_time']:.3f}s; "
+                        f"original violation: "
+                        f"{result.get('original_violation_type', detection.violation_type)}; "
+                        f"plate detector: {plate_detection_source or 'none'}; "
+                        f"plate confidence: {plate_detection_confidence:.3f}"
+                    ),
+                    'evidence_size': total_evidence_size,
+                    'tracking_id': detection.tracking_id
                 }
                 
                 # Log to database (BLOCKING - but with retry!)
@@ -411,7 +687,10 @@ def start_processing():
     logging_thread = threading.Thread(target=logging_loop, daemon=True, name="DatabaseLogging")
     logging_thread.start()
     
-    logger.info("All processing threads started (queue-based architecture)")
+    # Start background storage maintenance worker
+    start_maintenance_worker()
+    
+    logger.info("All processing threads and maintenance worker started")
     return True
 
 
@@ -423,6 +702,12 @@ def stop_processing():
         return False
     
     processing_active = False
+
+    if ip_camera_manager:
+        ip_camera_manager.stop_all()
+    
+    # Stop background storage maintenance worker
+    stop_maintenance_worker()
     
     # Wait for threads to finish (with timeout)
     if capture_thread:

@@ -6,6 +6,7 @@ Handles admin login, logout, session check, and password change for the main das
 from flask import Blueprint, jsonify, request, session
 from utils.logger import get_logger
 from config import ADMIN_CREDENTIALS
+from utils.auth import admin_required, csrf_protect, get_csrf_token
 
 logger = get_logger('admin_auth')
 admin_auth_bp = Blueprint('admin_auth', __name__, url_prefix='/api/admin')
@@ -22,10 +23,17 @@ def admin_login():
             return jsonify({'success': False, 'error': 'Username and password required'}), 400
 
         if username == ADMIN_CREDENTIALS['username'] and password == ADMIN_CREDENTIALS['password']:
+            session.clear()
             session['admin_logged_in'] = True
             session['admin_username'] = username
+            session['admin_role'] = 'admin'
             logger.info(f"Admin logged in: {username}")
-            return jsonify({'success': True, 'username': username})
+            return jsonify({
+                'success': True,
+                'username': username,
+                'role': 'admin',
+                'csrf_token': get_csrf_token()
+            })
         else:
             logger.warning(f"Failed admin login attempt: {username}")
             return jsonify({'success': False, 'error': 'Invalid username or password'}), 401
@@ -35,11 +43,12 @@ def admin_login():
         return jsonify({'success': False, 'error': 'System error during login'}), 500
 
 @admin_auth_bp.route('/logout', methods=['POST'])
+@admin_required
+@csrf_protect
 def admin_logout():
     """End admin session"""
     username = session.get('admin_username', 'unknown')
-    session.pop('admin_logged_in', None)
-    session.pop('admin_username', None)
+    session.clear()
     logger.info(f"Admin logged out: {username}")
     return jsonify({'success': True, 'message': 'Logged out successfully'})
 
@@ -49,16 +58,17 @@ def check_admin_session():
     if session.get('admin_logged_in'):
         return jsonify({
             'authenticated': True,
-            'username': session.get('admin_username', 'admin')
+            'username': session.get('admin_username', 'admin'),
+            'role': session.get('admin_role', 'admin'),
+            'csrf_token': get_csrf_token()
         })
     return jsonify({'authenticated': False}), 401
 
 @admin_auth_bp.route('/change-password', methods=['POST'])
+@admin_required
+@csrf_protect
 def change_password():
     """Change admin password (runtime only - resets on restart)"""
-    if not session.get('admin_logged_in'):
-        return jsonify({'success': False, 'error': 'Not authenticated'}), 401
-
     try:
         data = request.get_json()
         current_password = data.get('current_password', '')

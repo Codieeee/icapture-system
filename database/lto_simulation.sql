@@ -19,6 +19,8 @@ CREATE TABLE IF NOT EXISTS lto_vehicles (
     owner_name VARCHAR(255) NOT NULL,
     owner_address TEXT,
     owner_contact VARCHAR(50),
+    owner_email VARCHAR(255),
+    contact_verified BOOLEAN DEFAULT FALSE,
     
     -- Registration Status
     registration_status ENUM('active', 'expired', 'suspended', 'unregistered') DEFAULT 'active',
@@ -195,6 +197,8 @@ SELECT
     v.owner_name,
     v.owner_address,
     v.owner_contact,
+    v.owner_email,
+    v.contact_verified,
     v.vehicle_make,
     v.vehicle_model,
     v.vehicle_color,

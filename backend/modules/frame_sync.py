@@ -9,7 +9,7 @@ import time
 import threading
 from collections import deque
 from dataclasses import dataclass, field
-from typing import Optional, Dict
+from typing import Optional, Dict, List
 import numpy as np
 import sys
 from pathlib import Path
@@ -46,6 +46,10 @@ class FramePair:
     wide_frame: np.ndarray
     plate_frame: Optional[np.ndarray]
     timestamp: float
+    # Recent plate-camera frames let OCR compensate for cameras mounted a few
+    # metres apart.  The clearest plate may appear seconds before the rider
+    # reaches the main camera.
+    plate_frames: List[np.ndarray] = field(default_factory=list)
     camera_info: Dict[str, str] = field(default_factory=dict)
     wide_brightness: float = 0.0
     plate_brightness: float = 0.0

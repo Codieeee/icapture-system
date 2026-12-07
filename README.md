@@ -470,8 +470,6 @@ BSIT Capstone - Smart City Traffic Enforcement
 
 For technical support or questions, refer to:
 - `docs/SYSTEM_GUIDE.md` - Technical documentation
-- `docs/DEPLOYMENT.md` - Deployment instructions
-- `docs/PERFORMANCE_GUIDE.md` - Optimization tips
 
 ---
 

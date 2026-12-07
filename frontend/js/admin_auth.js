@@ -7,22 +7,48 @@
 (function () {
     'use strict';
 
+    let csrfToken = null;
+
+    function setSessionData(data) {
+        csrfToken = data && data.csrf_token ? data.csrf_token : null;
+        return data;
+    }
+
+    const sessionReady = fetch('/api/admin/check-session', { credentials: 'same-origin' })
+        .then(async response => {
+            const data = await response.json();
+            if (!response.ok || !data.authenticated) throw new Error('Not authenticated');
+            return setSessionData(data);
+        });
+
+    window.iCaptureAuth = {
+        ready: sessionReady,
+        async fetch(url, options = {}) {
+            await sessionReady;
+            const requestOptions = { ...options, credentials: 'same-origin' };
+            const method = String(requestOptions.method || 'GET').toUpperCase();
+            if (!['GET', 'HEAD', 'OPTIONS'].includes(method)) {
+                const headers = new Headers(requestOptions.headers || {});
+                if (csrfToken) headers.set('X-CSRF-Token', csrfToken);
+                requestOptions.headers = headers;
+            }
+            const response = await fetch(url, requestOptions);
+            if (response.status === 401) window.location.href = '/admin_login.html';
+            return response;
+        }
+    };
+
     // ========== SESSION CHECK ==========
     // Redirect to login if not authenticated (only on dashboard page)
     const isLoginPage = window.location.pathname.includes('admin_login');
 
     if (!isLoginPage) {
-        fetch('/api/admin/check-session')
-            .then(r => r.json())
+        sessionReady
             .then(data => {
-                if (!data.authenticated) {
-                    window.location.href = '/admin_login.html';
-                } else {
-                    // Update user display in sidebar
-                    const userNameEl = document.querySelector('.user-name');
-                    if (userNameEl) {
-                        userNameEl.textContent = data.username || 'Admin';
-                    }
+                // Update user display in sidebar
+                const userNameEl = document.querySelector('.user-name');
+                if (userNameEl) {
+                    userNameEl.textContent = data.username || 'Admin';
                 }
             })
             .catch(() => {
@@ -37,7 +63,7 @@
             logoutBtn.addEventListener('click', async (e) => {
                 e.preventDefault();
                 try {
-                    await fetch('/api/admin/logout', { method: 'POST' });
+                    await window.iCaptureAuth.fetch('/api/admin/logout', { method: 'POST' });
                 } catch (err) {
                     // Even if request fails, redirect to login
                 }
@@ -73,7 +99,7 @@
                 }
 
                 try {
-                    const response = await fetch('/api/admin/change-password', {
+                    const response = await window.iCaptureAuth.fetch('/api/admin/change-password', {
                         method: 'POST',
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({
@@ -143,7 +169,6 @@
             discardBtn.addEventListener('click', () => {
                 document.getElementById('siteName').value = 'Main Traffic Hub - Zone A';
                 document.getElementById('timezone').selectedIndex = 0;
-                document.getElementById('emailAlerts').checked = true;
                 document.getElementById('soundAlerts').checked = false;
                 document.getElementById('weeklyReports').checked = true;
                 document.querySelector('input[name="logLevel"][value="info"]').checked = true;

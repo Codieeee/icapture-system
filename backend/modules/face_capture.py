@@ -18,6 +18,7 @@ from utils.image_processing import (
     is_blurry, assess_quality, enhance_image,
     crop_with_margin, resize_image, save_image
 )
+from modules import evidence_manager
 
 logger = get_logger('face_capture')
 
@@ -128,36 +129,38 @@ class FaceCapture:
     
     def save_face_image(self, face_img, violation_code):
         """
-        Save face image to disk
+        Save face image to managed evidence storage (date-partitioned)
         
         Args:
             face_img: numpy array (BGR)
             violation_code: Violation code for filename
         
         Returns:
-            str: Web-accessible URL path or None on error
+            tuple: (relative_path, file_size) or (None, 0) on error
         """
         try:
-            # Generate filename
-            filename = f"{violation_code}_face.{self.image_format}"
-            filepath = os.path.join(self.storage_dir, filename)
-            
-            # Resize if too large
-            resized = resize_image(face_img, max_size=(800, 600))
-            
-            # Save
-            success = save_image(resized, filepath, quality=self.jpeg_quality)
-            
-            if success:
-                logger.info(f"Face image saved: {filepath}")
-                # Return web-accessible URL instead of absolute path
-                return f"/api/images/violations/faces/{filename}"
-            else:
-                logger.error(f"Failed to save face image: {filepath}")
-                return None
+            # Use evidence_manager for organized, compressed storage
+            result = evidence_manager.save_evidence_image(
+                image=face_img,
+                violation_code=violation_code,
+                image_type='face'
+            )
+            logger.info(f"Managed face evidence saved: {result['relative_path']} ({result['file_size']} bytes)")
+            return result['relative_path'], result['file_size']
         except Exception as e:
-            logger.error(f"Save error: {e}")
-            return None
+            logger.warning(f"Managed save error, attempting legacy save fallback: {e}")
+            try:
+                filename = f"{violation_code}_face.{self.image_format}"
+                filepath = os.path.join(self.storage_dir, filename)
+                resized = resize_image(face_img, max_size=(800, 600))
+                success = save_image(resized, filepath, quality=self.jpeg_quality)
+                if success:
+                    sz = os.path.getsize(filepath)
+                    return f"/api/images/violations/faces/{filename}", sz
+                return None, 0
+            except Exception as e2:
+                logger.error(f"Fallback save error: {e2}")
+                return None, 0
     
     def capture_and_save(self, frame, bbox, violation_code, enhance=True):
         """
@@ -173,6 +176,7 @@ class FaceCapture:
             dict: {
                 'success': bool,
                 'filepath': str or None,
+                'file_size': int,
                 'quality_info': dict
             }
         """
@@ -180,7 +184,7 @@ class FaceCapture:
         face_img = self.extract_face(frame, bbox)
         
         if face_img is None:
-            return {'success': False, 'filepath': None, 'quality_info': {}}
+            return {'success': False, 'filepath': None, 'file_size': 0, 'quality_info': {}}
         
         # Enhance if requested
         if enhance:
@@ -194,11 +198,12 @@ class FaceCapture:
             logger.warning(f"Face quality below threshold: {quality_info['quality_score']:.3f}")
         
         # Save (even if below threshold, for manual review)
-        filepath = self.save_face_image(face_img, violation_code)
+        filepath, file_size = self.save_face_image(face_img, violation_code)
         
         return {
             'success': filepath is not None,
             'filepath': filepath,
+            'file_size': file_size,
             'quality_info': quality_info
         }
     

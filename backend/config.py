@@ -9,6 +9,11 @@ import os
 import platform
 import shutil
 from pathlib import Path
+from dotenv import load_dotenv
+
+# Local secrets belong in the ignored project-root .env file. Deployment
+# environment variables override it, keeping camera credentials out of code.
+load_dotenv(Path(__file__).resolve().parent.parent / '.env')
 
 # ============================================
 # Base Directories
@@ -22,6 +27,9 @@ FRONTEND_DIR = BASE_DIR / 'frontend'
 # Create data directories if they don't exist
 (DATA_DIR / 'violations' / 'faces').mkdir(parents=True, exist_ok=True)
 (DATA_DIR / 'violations' / 'plates').mkdir(parents=True, exist_ok=True)
+(DATA_DIR / 'evidence').mkdir(parents=True, exist_ok=True)
+(DATA_DIR / 'archive').mkdir(parents=True, exist_ok=True)
+(DATA_DIR / 'archive' / '.quarantine').mkdir(parents=True, exist_ok=True)
 (DATA_DIR / 'logs').mkdir(parents=True, exist_ok=True)
 
 # ============================================
@@ -42,26 +50,92 @@ DATABASE_CONFIG = {
 # ============================================
 # Camera Configuration
 # ============================================
-CAMERA_CONFIG = {
-    'wide_angle': {
-        'camera_id': 'CAM-WA-001',
-        'stream_url': 0,  # Webcam index 0
-        'fps': 30,
-        'resolution': (1280, 720),  # Width x Height
-        'location': 'National Road, Odiongan'
-    },
-    'plate': {
-        'camera_id': 'CAM-PL-001',
-        'stream_url': None,  # Disabled - no second camera
-        'fps': 30,
-        'resolution': (1280, 720),
-        'location': 'National Road, Odiongan'
-    }
-}
+# Legacy USB capture is disabled. Managed RTSP cameras are loaded from the
+# cameras table by IPCameraManager at application startup.
+CAMERA_CONFIG = {}
 
 # Camera reconnection settings
 CAMERA_RETRY_ATTEMPTS = 5
 CAMERA_RETRY_DELAY = 2  # seconds
+
+# ============================================
+# Motorcycle Detection Gate Configuration
+# Ensures violations are only captured when rider is ON a motorcycle
+# ============================================
+MOTORCYCLE_GATE_CONFIG = {
+    'enabled': True,  # Set to False to disable motorcycle verification
+    'confidence_threshold': 0.15,  # Retain small motorcycles in the road capture zone
+    # Low-confidence boxes may be observed for tracking, but cannot authorize
+    # a violation record. This prevents background objects from being treated
+    # as the rider's motorcycle.
+    'confirmation_confidence_threshold': 0.30,
+    # A small/blurred moving motorcycle may score below 0.30. Permit it only
+    # when geometry is stronger than the known pedestrian false positive.
+    'low_confidence_min_relationship': 0.27,
+    'overlap_threshold': 0.10,  # Minimum head-to-motorcycle relationship score
+    # Safety-first: a helmet classification alone must never create a
+    # violation. A detected, spatially-associated, moving motorcycle is
+    # mandatory even when the helmet confidence is high.
+    'allow_helmet_only_fallback': False,
+    # Confirm a rider/motorcycle relationship over time and require the
+    # motorcycle itself to move before an incident is stored.
+    # Three observations over at least 1.5 seconds are enough for a motorcycle
+    # that crosses the short main-camera view. Displacement, direction and the
+    # latest-step checks below still reject a parked motorcycle and box jitter.
+    'required_consecutive_frames': 3,
+    'minimum_observation_seconds': 1.5,
+    # Require travel relative to the detected motorcycle size. This is more
+    # stable across near/far vehicles than a percentage of the whole frame.
+    'minimum_motion_box_ratio': 0.60,
+    'minimum_direction_consistency': 0.80,
+    # Reject a single detector-box jump: real travel must make forward
+    # progress over several samples and still be moving on the latest sample.
+    'minimum_meaningful_motion_steps': 2,
+    'minimum_latest_step_box_ratio': 0.08,
+    # Retained as a secondary diagnostic and legacy-test threshold.
+    'minimum_motion_ratio': 0.010,
+    'track_match_ratio': 0.25,
+    'track_timeout_seconds': 4.0,
+    'track_assignment_max_distance_ratio': 0.25,
+    # A motorcycle approaching a roadside camera can grow several-fold
+    # between one-second CPU inference samples without becoming a new track.
+    'track_assignment_max_scale_ratio': 4.0,
+    # A fixed roadside camera can require an actual road-line crossing. The
+    # normalized Y coordinate is measured from the top of the image. Tune this
+    # value for the installed camera after viewing its road framing.
+    'virtual_line_enabled': os.getenv(
+        'MOTORCYCLE_VIRTUAL_LINE_ENABLED', 'false').lower() == 'true',
+    'virtual_line_axis': os.getenv('MOTORCYCLE_VIRTUAL_LINE_AXIS', 'y').lower(),
+    'virtual_line_position': float(os.getenv(
+        'MOTORCYCLE_VIRTUAL_LINE_POSITION', '0.62')),
+    'virtual_line_hysteresis': float(os.getenv(
+        'MOTORCYCLE_VIRTUAL_LINE_HYSTERESIS', '0.015')),
+    # positive = left-to-right for X or top-to-bottom for Y; negative is the
+    # reverse. "either" supports a two-way road.
+    'virtual_line_direction': os.getenv(
+        'MOTORCYCLE_VIRTUAL_LINE_DIRECTION', 'either').lower(),
+    # Helmet and motorcycle detections can flicker on alternating frames.
+    # Reuse only a very recent real motorcycle detection; spatial matching and
+    # motion confirmation are still mandatory before saving a violation.
+    'recent_detection_max_age_seconds': 0.35,
+    # A helmet/head can sit well above the motorcycle detector's box because
+    # the COCO box often covers only the wheels and body, not the rider.
+    'maximum_head_to_motorcycle_gap_ratio': 1.50,
+    'head_horizontal_margin_ratio': 0.25,
+    # Reject tiny false detections that cannot provide defensible evidence.
+    # The violation model returns a head/helmet box, not a full-rider box.
+    # These limits therefore validate head evidence and must not require a
+    # rider-sized 48x48 region.
+    'minimum_rider_width': 20,
+    'minimum_rider_height': 20,
+    'minimum_rider_area_ratio': 0.0002,
+    # Absolute local path prevents startup from silently attempting a network
+    # download when app.py is launched from the project root.
+    'model': str(BACKEND_DIR / 'yolov5su.pt'),
+    # Small motorcycles were missed in the main camera until they were already
+    # leaving the scene. 640 retains enough road detail to build motion history.
+    'image_size': int(os.getenv('MOTORCYCLE_DETECTION_IMAGE_SIZE', '640')),
+}
 
 # ============================================
 # Helmet Detection Configuration
@@ -70,14 +144,30 @@ CAMERA_RETRY_DELAY = 2  # seconds
 HELMET_DETECTION_CONFIG = {
     # Detection mode: 'local' (OFFLINE - Defense Default) or 'roboflow' (ONLINE - Backup)
     # Defense Safe: 'local' mode prevents internet lag during demo
-    'mode': 'local',  # Use local YOLOv5 model (best.pt)
+    # Normal production mode: use the local two-class helmet model only.
+    'mode': os.getenv('HELMET_DETECTION_MODE', 'local'),
     
     # Roboflow Cloud API Settings (Backup mode - requires internet)
     'roboflow': {
-        'api_key': os.getenv('ROBOFLOW_API_KEY', 'FrEBnDu4r53DLG5MoNwg'),
-        'project_name': 'helmet-detection',  # Your Roboflow project name
-        'version': 1,  # Model version
-        'confidence_threshold': 0.6
+        # Never keep a private key in source control.
+        'api_key': os.getenv('ROBOFLOW_API_KEY', ''),
+        'workspace_name': os.getenv('ROBOFLOW_WORKSPACE', 'chitboy23'),
+        'workflow_id': os.getenv('ROBOFLOW_WORKFLOW_ID', 'nutshell-hktl1'),
+        'confidence_threshold': float(
+            os.getenv('ROBOFLOW_NUTSHELL_CONFIDENCE', '0.50')),
+        # Bound Cloud API usage and avoid sending every camera frame.
+        'minimum_interval_seconds': float(
+            os.getenv('ROBOFLOW_MIN_INTERVAL_SECONDS', '0.50')),
+        # These only affect the copy uploaded for Cloud inference. Evidence and
+        # dashboard frames retain their original resolution and quality.
+        'upload_max_dimension': int(
+            os.getenv('ROBOFLOW_UPLOAD_MAX_DIMENSION', '640')),
+        'upload_jpeg_quality': int(
+            os.getenv('ROBOFLOW_UPLOAD_JPEG_QUALITY', '70')),
+        'request_timeout_seconds': float(
+            os.getenv('ROBOFLOW_REQUEST_TIMEOUT_SECONDS', '8')),
+        'failure_backoff_seconds': float(
+            os.getenv('ROBOFLOW_FAILURE_BACKOFF_SECONDS', '15')),
     },
     
     # Local YOLOv5 Settings (PRIMARY MODE - No internet required)
@@ -85,22 +175,54 @@ HELMET_DETECTION_CONFIG = {
     'local': {
         'model_path': str(BACKEND_DIR / 'models' / 'yolov5' / 'best.pt'),  # Defense Safe: relative path
         'device': 'cpu',  # Will auto-detect GPU in detector module
-        'img_size': 640,
-        'confidence_threshold': 0.6,
-        'iou_threshold': 0.45
+        'img_size': int(os.getenv('HELMET_DETECTION_IMAGE_SIZE', '512')),
+        'confidence_threshold': 0.5,
+        'iou_threshold': 0.45,
+        'classes': {
+            0: 'with_helmet',
+            1: 'no_helmet',
+        },
+        'violation_classes': ['no_helmet', 'no-helmet'],
+        'class_confidence_thresholds': {
+            'no_helmet': 0.50,
+        },
     },
     
     # Common settings
-    'classes': ['with_helmet', 'no_helmet', 'nutshell_helmet']
+    # Keep disabled outside a controlled recording session. When enabled, the
+    # ambiguous model output "helmet" is treated as improper_helmet.
+    'prioritize_nutshell_for_recording': False,
+    # Normal two-class classification: compliant helmet or no helmet.
+    'classes': ['helmet', 'no_helmet']
 }
 
 # Backward compatibility for modules still expecting YOLO_CONFIG
 # This reconstructs the original YOLO_CONFIG structure from the new HELMET_DETECTION_CONFIG
 YOLO_CONFIG = {
-    'violation_classes': ['no_helmet', 'nutshell_helmet'],
+    # Only no-helmet detections are violations in normal operation.
+    'violation_classes': ['no_helmet', 'no-helmet'],
     # Defense Safe: Model path now uses relative paths from HELMET_DETECTION_CONFIG
-    'model_path': HELMET_DETECTION_CONFIG['local']['model_path']
+    'model_path': HELMET_DETECTION_CONFIG['local']['model_path'],
+    'confidence_threshold': HELMET_DETECTION_CONFIG['local']['confidence_threshold'],
+    'iou_threshold': HELMET_DETECTION_CONFIG['local']['iou_threshold'],
+    'img_size': HELMET_DETECTION_CONFIG['local']['img_size'],
+    'class_confidence_thresholds': HELMET_DETECTION_CONFIG['local'][
+        'class_confidence_thresholds'],
 }
+
+# Temporary controlled-recording override. Only future confirmed violations
+# are relabeled; existing database records are never modified. Set this to
+# "original" through the environment to restore normal class-specific labels.
+TEMP_FORCE_RECORDED_VIOLATION_TYPE = os.getenv(
+    'TEMP_FORCE_RECORDED_VIOLATION_TYPE', 'original'
+).strip().lower()
+
+# Temporary controlled-recording bypass. This intentionally allows confirmed
+# helmet violations to proceed without motorcycle association. Set to false
+# immediately after the recording session.
+TEMP_BYPASS_MOTORCYCLE_GATE = os.getenv(
+    'TEMP_BYPASS_MOTORCYCLE_GATE', 'false'
+).strip().lower() in ('true', '1', 'yes', 'on')
 
 # ============================================
 # OCR Configuration (Tesseract)
@@ -158,7 +280,42 @@ OCR_CONFIG = {
     'tesseract_cmd': _find_tesseract_path(),
     'config': '--psm 7 --oem 3 -c tessedit_char_whitelist=ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789-',
     'min_confidence': 0.5,  # Minimum OCR confidence
-    'philippine_plate_pattern': r'^[A-Z]{3}-?\d{3,4}$'  # XXX-#### or XXX-###
+    # Target motorcycle format: exactly three digits followed by three
+    # letters. Separators are removed before validation (529-VXI -> 529VXI).
+    'philippine_plate_pattern': r'^\d{3}[A-Z]{3}$'
+}
+
+# ============================================
+# License Plate Detection Configuration (YOLO11)
+# ============================================
+PLATE_DETECTION_CONFIG = {
+    'enabled': os.getenv('PLATE_DETECTION_ENABLED', 'true').lower() == 'true',
+    'model_path': str(BACKEND_DIR / 'models' / 'plate' / 'best.pt'),
+    'confidence_threshold': float(os.getenv('PLATE_DETECTION_CONFIDENCE', '0.50')),
+    'image_size': int(os.getenv('PLATE_DETECTION_IMAGE_SIZE', '640')),
+    # Extra pixels around the YOLO box prevent edge characters being clipped.
+    'crop_padding_ratio': float(os.getenv('PLATE_CROP_PADDING_RATIO', '0.05')),
+    # Keep the contour detector available if the model cannot load or finds no plate.
+    # Contour fallback mistook grass/road texture for a plate. In production,
+    # only the trained plate model may create plate evidence.
+    'opencv_fallback': os.getenv('PLATE_OPENCV_FALLBACK', 'false').lower() == 'true',
+    # If the plate box is missed, preserve the most active full frame from the
+    # paired plate camera so the motorcycle and a human-visible plate can still
+    # be reviewed as evidence.
+    'save_full_frame_fallback': os.getenv(
+        'PLATE_SAVE_FULL_FRAME_FALLBACK', 'true').lower() == 'true',
+    # The road layout places the main/helmet camera before the plate camera.
+    # After a violation, monitor only future frames until a plate actually
+    # enters the paired camera. The timeout prevents a missing rider/plate from
+    # blocking the logging worker indefinitely.
+    'event_wait_timeout_seconds': float(os.getenv(
+        'PLATE_EVENT_WAIT_TIMEOUT_SECONDS', '10.0')),
+    # Keep a short burst after the first plate detection so OCR can select a
+    # sharper view than the entry frame.
+    'post_detection_capture_seconds': float(os.getenv(
+        'PLATE_POST_DETECTION_CAPTURE_SECONDS', '1.5')),
+    'pre_detection_capture_seconds': float(os.getenv(
+        'PLATE_PRE_DETECTION_CAPTURE_SECONDS', '1.0')),
 }
 
 # ============================================
@@ -166,7 +323,8 @@ OCR_CONFIG = {
 # ============================================
 VIOLATION_CONFIG = {
     'duplicate_window': 30,  # 30 seconds - ONE violation per person
-    'consecutive_frames': 3,  # 3 consecutive detections required
+    'consecutive_frames': 1,  # Record the first confirmed moving-vehicle detection
+    'helmet_confidence_threshold': 0.5,
     'max_violations_per_minute': 10,  # System overload protection
     'face_quality_threshold': 0.5,  # Minimum face image quality
     'plate_quality_threshold': 0.4  # Minimum plate image quality
@@ -182,6 +340,29 @@ STORAGE_CONFIG = {
     'image_format': 'jpg',
     'jpeg_quality': 85,  # JPEG compression quality (0-100)
     'max_image_size': (800, 600),  # Max dimensions for stored images
+}
+
+# ============================================
+# Evidence Storage Management Configuration
+# ============================================
+EVIDENCE_STORAGE_CONFIG = {
+    'active_dir': str(DATA_DIR / 'evidence'),
+    'archive_dir': str(DATA_DIR / 'archive'),
+    'quarantine_dir': str(DATA_DIR / 'archive' / '.quarantine'),
+    'legacy_dir': str(DATA_DIR / 'violations'),
+    'default_retention_days': 90,
+    'default_archive_retention_days': 365,
+    'default_cooldown_seconds': 30,
+    'default_warning_threshold': 80,
+    'default_critical_threshold': 90,
+    'default_emergency_threshold': 95,
+    'default_jpeg_quality': 85,
+    'default_max_width': 1280,
+    'default_max_height': 720,
+    'maintenance_interval_seconds': 3600,
+    # Preserve every new violation unless explicitly disabled by the operator.
+    'preserve_all_evidence': os.getenv(
+        'PRESERVE_ALL_EVIDENCE', 'true').lower() == 'true',
 }
 
 # ============================================
@@ -220,6 +401,17 @@ LOGGING_CONFIG = {
 # ============================================
 PERFORMANCE_CONFIG = {
     'processing_fps': 15,  # Actual processing rate (lower than camera FPS)
+    'preview_fps': 12,  # Smooth preview without wasting CPU on duplicate encodes
+    'show_detection_overlay': False,  # Detect in background without drawing boxes on live video
+    # CPU inference must leave time for OpenCV/FFmpeg to drain RTSP streams.
+    # A violation runs both the helmet and motorcycle models, so continuously
+    # consuming the AI queue can otherwise make an otherwise healthy preview
+    # appear frozen. This does not limit camera capture or dashboard FPS.
+    'cpu_processing_fps': 1,
+    # Two inference threads materially reduce occasional multi-second CPU
+    # latency while leaving capacity on a multi-core host for RTSP decoding
+    # and MJPEG responses.
+    'cpu_torch_threads': 2,
     'frame_skip': 2,  # Process every Nth frame when under load
     'gpu_batch_size': 4,  # Batch size for GPU processing
     'enable_gpu': True,  # Use GPU acceleration if available
@@ -284,6 +476,11 @@ def check_environment():
         model_path = Path(HELMET_DETECTION_CONFIG['local']['model_path'])
         if not model_path.exists():
             issues.append(f"YOLOv5 model not found: {model_path}")
+
+    if PLATE_DETECTION_CONFIG['enabled']:
+        plate_model_path = Path(PLATE_DETECTION_CONFIG['model_path'])
+        if not plate_model_path.exists():
+            issues.append(f"Plate YOLO model not found: {plate_model_path}")
     
     # Check Tesseract
     tesseract_path = OCR_CONFIG['tesseract_cmd']
@@ -306,6 +503,8 @@ if __name__ == '__main__':
     print(f"Database: {DATABASE_CONFIG['database']} @ {DATABASE_CONFIG['host']}")
     print(f"\nAI Detection Mode: {HELMET_DETECTION_CONFIG['mode'].upper()} (Defense Safe: Offline First)")
     print(f"YOLOv5 Model: {HELMET_DETECTION_CONFIG['local']['model_path']}")
+    gate_status = "ENABLED" if MOTORCYCLE_GATE_CONFIG.get('enabled', True) else "DISABLED"
+    print(f"Motorcycle Gate: {gate_status} (confidence: {MOTORCYCLE_GATE_CONFIG['confidence_threshold']})")
     print(f"Tesseract Path: {OCR_CONFIG['tesseract_cmd']}")
     print(f"Processing FPS: {PERFORMANCE_CONFIG['processing_fps']}")
     print(f"\nEnvironment Check:")
