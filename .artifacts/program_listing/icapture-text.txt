@@ -1,0 +1,1217 @@
+﻿
+
+
+
+iCapture:A Smart Monitoring System for No Contact Apprehension for Land Transportation Office Odiongan Branch
+
+
+
+
+
+
+
+A Capstone Project
+Presented to the Faculty of the
+College of Computing, Multimedia Arts and Digital Innovation,
+Romblon State University
+
+
+
+
+
+
+
+In Partial Fulfilment of the Requirements
+For the degree of Bachelor of Science in Information Technology
+
+By
+
+TYRON D. BODAÃ‘O
+RENZ R REYES
+RANDLIE M. FORCADAS
+JOHN PHILIP F. FRANCISCO
+
+
+
+DAVE D. LOTA, MIT
+Adviser
+
+November
+APPROVAL SHEET
+
+This capstone project entitled â€œiCapture: A Smart Monitoring System for No Contact Apprehension for Land Transportation Office Odiongan Branchâ€, prepared and submitted by Tyron D. BodaÃ±o, John Philip F. Francisco, Randlie M. Forcadas, Renz R. Reyes has been examined and is recommended for approval and acceptance.
+RECOMMENDED:
+DAVE D. LOTA                                        ENGR. JOAN F. FERRANCO
+________________________                               ___________________________
+        Adviser                                              Department Chair, BSIT
+___________________________________________________________________
+
+APPROVED: Committee on Oral Examination
+RUEL FALLESGON
+____________________________
+Defense Panel Chair
+   JOEY FRANCISCO                                            JOHN JOSEPH AGUILA
+__________________________                      ____________________________
+Panel Member                                    Panel Member
+___________________________________________________________________
+ACCEPTED and APPROVED in partial fulfillments of the requirements for the degree Bachelor of Science in Information Technology.
+
+CATHERINE BHEL B. AGUILA, DIT
+____________________________
+Dean, College of Computing, Multimedia Arts, and Digital Innovation
+
+TABLE OF CONTENTS
+Approval Sheetii
+Table of Contentsiii
+List of Tablesvi
+List of Figuresvii
+Abstractviii
+Acknowledgmentix
+Chapter 1 INTRODUCTION1
+Project Context1
+Objectives of the Study4
+Purpose and Description of the Study5
+Significance of the Study7
+Scope and Delimitations7
+Chapter 2 REVIEW OF RELATED LITERATURE10
+Road Safety and Public Protectionâ€¦â€¦â€¦â€¦â€¦â€¦â€¦â€¦â€¦â€¦â€¦â€¦â€¦â€¦â€¦â€¦â€¦â€¦â€¦ 10
+Traffic Law Enforcement and Compliance Behavior12
+No Contact Apprehension Policy(NCAP)13
+Hardware Components in Monitoring System13
+Related Studies16
+Chapter 3 TECHNICAL BACKGROUND26
+Technicality of the Project26
+Chapter 4 METHODOLOGY38
+Research Design38
+Software Development Methodology38
+Planning & Analysis Phase39
+System DesignÂ Phase40
+DevelopmentÂ Phase41
+Testing Phase41
+FinalizationÂ Phase42
+Research Environment42
+Research Instruments and Technical Specifications43
+Fishbone Diagram44
+Project Schedule (Gantt Chart)45
+Context Diagram46
+Use Case Diagram47
+Entity Relationship Diagram (ERD)48
+Table Summary Description49
+Data Dictionary49
+Capstone Module Listing50
+Prototype Screens51
+CHAPTER 5 SUMMARY, CONCLUSIONS AND RECOMMENDATIONS82
+       Result82
+       Conclusions82
+      Recommendation83
+      Bibliography:Â 85
+
+
+
+
+
+
+
+
+
+
+
+
+
+LIST OF TABLES
+Table 3.1 Hardware Specifications28
+Table 3.2 Software Specifications29
+Table 4.1 Gantt chart45
+Table 4.4 Table summary description49
+Table 4.5 Data Dictionary49
+Table 4.6 Capstone module listing50
+Table 4.7 Test Suite63
+Table 4.8 Test Data68
+Table 4.9 Integration Testing70
+Table 4.10 Accuracy Optimization72
+Table 4.11 System Testing74
+Table 4.12 ISO/IEC 25010 Software Quality Evaluation76
+Table 4.13 User Acceptance Testing (UAT)77
+Table 4.14 Rating Scale81
+
+
+
+
+                  
+
+LIST OF FIGURES
+Figure 4.1 Fishbone diagram44
+Figure 4.2 Context diagram46
+Figure 4.3 Use Case Diagram47
+Figure 4.4 Entity relationship diagram of the proposed database48
+Figure 4.5 Prototype51
+Figure 4.6 Admin Login Page52
+Figure 4.7 Dashboard53
+Figure 4.8 Camera Management54
+Figure 4.9 Violation55
+Figure 4.10 Violation Details56
+Figure 4.11 Reports & Analytics57
+Figure 4.12 Storage58
+Figure 4.13 Storage59
+Figure 4.14 Setting60
+Figure 4.15 Configuration and Account Settings61
+Figure 4.16 Settings62
+
+
+
+ABSTRACT
+
+In the Municipality of Odiongan, Romblon, manual monitoring of motorcycle helmet infractions is still difficult because of a lack of enforcement officers, uneven surveillance, and the potential for human error. To automate the detection of helmet violations and enhance traffic monitoring and record management, this study developed â€œiCapture: A Smart Monitoring System for No-Contact Apprehension for Land Transportation Office Odiongan Branchâ€. The system makes use of two cameras, artificial intelligence (AI), YOLOv11 to identify motorcycle riders with standard helmets, those without, or those with non-standard helmets, and optical character recognition (OCR) to identify license plates. A web-based administrative dashboard for tracking infractions, examining recorded evidence, maintaining records, and producing reports is also included. Using the Prototyping Model, the study used a developmental research design with phases for planning, design, development, testing, and finalization. Unit testing, system testing, user acceptance testing, and ISO/IEC 25010 software quality attributesâ€”such as functional suitability, performance efficiency, compatibility, usability, reliability, security, and maintainabilityâ€”were used in the system's design. By decreasing reliance on manual monitoring and enhancing the organization of violation records, the project offers a technology-based strategy to assist motorcycle helmet law enforcement. To improve effective traffic management and road safety in Odiongan, Romblon, iCapture also provides a basis for future integration with official Land Transportation Office systems.
+
+ACKNOWLEDGMENT
+
+First and foremost, the proponents want to thank Almighty God, whose strength and discernment have led them at each step of the way. The proponents also wish to acknowledge the assistance of a number of people who helped make this project possible
+The proponents would like to express their sincere gratitude to their adviser Mr. Dave D. Lota, for his commitment, insightful advice, technical expertise, and ongoing support. His encouraging words and helpful criticism were crucial in elevating the quality and progress of the project.
+Additionally, the proponents would like to thank the esteemed panel of examiners, Defense Panel Chair Mr. Ruel Fallesgon, along with Mr. Joey Francisco, and Mr. John Joseph Aguila, for their time, expert knowledge, helpful critiques, and insightful suggestions. Their expertise made a substantial contribution to both the system's improvement and the research manuscript.
+ The proponents would especially like to thank the Land Transportation Office (LTO) Odiongan Branch for its cooperation and assistance in providing pertinent information about traffic laws, motorcycle helmet compliance, and current monitoring protocols. The officeâ€™s observations made it easier for the proponents to comprehend the difficulties that the suggested system would address.
+
+
+
+
+
+CHAPTER I
+INTRODUCTION
+This chapter presents the project context, purpose and description, itâ€™s objectives, scope, limitations, and significance.
+ Project Context
+In recent years, motorcycle-related accidents in the Philippines have significantly increased, posing a serious threat to public safety and road users. Motorcycles have become one of the most common modes of transportation, particularly in municipalities such as Odiongan. This rise is evident as road crash incidents reached over 31,000 in 2024, with a large proportion involving motorcycles, and fatalities increased by more than 35% compared to the previous year (Philippine Star, 2025). Due to their affordability, accessibility and efficiency in commuting, motorcycles have become a widely used mode of transportation in many municipalities. Many commuters use motorcycles to get because they are cheap easy to use and fast. However, despite the national helmet laws and road safety campaigns many riders still do not wear helmets. This is a problem because it leads to more injuries and deaths in motorcycle accidents. 
+In Odiongan, Romblon a lot of people use motorcycles. The town has a population of 49,284 as of 2020. There are motorcycle dealerships and repair shops in the area which shows that many people own and use motorcycles. Based on estimates there are thousand registered motorcycles in Odiongan. Motorcycles are a mode of transport, in the town and many people rely on them to get around. The use
+of motorcycles is very common in Odiongan and motorcycle owners use motorcycles every day.
+Proper helmet use plays a crucial role in reducing the risk of severe head injuries and death among riders. According to Mekonnen et al. (2022), the low rate of helmet usage among motorcycle riders in developing regions is often associated with weak law enforcement and insufficient public awareness of road safety policies. This situation reflects the current condition in the Philippines, where enforcement inconsistencies and limited technological support reduce the effectiveness of helmet safety regulations. Vicmudo (2024) underscored the need for strict enforcement of the â€œNo-Helmet, No-Travelâ€ policy to improve rider compliance and road safety. However, enforcement is difficult in areas with limited personnel and monitoring resources. Similarly, Paguio et al. (2020) identified human error, poor visibility, and noncompliance with traffic laws as key contributors to motorcycle accidents. These challenges highlight the need for more effective monitoring systems.
+Addressing this issue aims to strengthen helmet law enforcement through improved detection and monitoring of violations, ultimately enhancing public safety and reducing accident-related injuries and fatalities. Integrating technology-based systems aligns with modern enforcement strategies like the No-Contact Apprehension Policy (NCAP), introduced by the Metropolitan Manila Development Authority in 2002 and expanded in 2016 using CCTV-based enforcement, to promote traffic discipline, accountability, and reduced reliance on manual monitoring.
+In the Municipality of Odiongan, traffic law enforcement primarily relies on manual monitoring and roadside inspections. This method is time-consuming, inconsistent, and vulnerable to human error. Additionally, some riders use substandard or â€œnutshellâ€ helmets that do not meet safety standards, making violations difficult to identify through manual observation alone. These limitations reduce the effectiveness of helmet law enforcement and contribute to the continued risk of motorcycle-related injuries within the municipality.
+To address these challenges, this study proposes iCapture: A Smart Monitoring System for No-Contact Apprehension for the Municipality of Odiongan. The system utilizes a specific hardware setup featuring dual-camera technology to automatically detect motorcycle riders who are not wearing helmets or are using non-standard protective helmets. In this hardware configuration, the first camera acts as a detection unit that monitors the road to identify the rider and their helmet status, while the second camera acts as a dedicated plate capture unit positioned to get a clearer view of the vehicle's license plate. Upon detection, the system captures the riderâ€™s image and vehicle plate number and transmits the information to a centralized database integrated with the Land Transportation Office (LTO).
+Once the data are transmitted, the authorized personnel review the recorded information through the administrative dashboard to verify the accuracy of the detection, confirm whether the rider is wearing a standard or non-standard helmet, and identify the registered owner of the vehicle.
+Even when immediate verification is not possible, the system captures and  stores the violation evidence, including the rider image, plate number, date, and location. Once verified, the LTO or municipal traffic office may coordinate with local records to identify and notify the vehicle owner through available contact information or physical citation procedures.
+If a rider commits multiple violations within the same day, the system will record each violation separately. This no-contact monitoring approach aims to improve enforcement accuracy, increase operational efficiency, strengthen rider accountability, and support the local governmentâ€™s efforts to enhance road safety through technology-driven solutions.
+
+Objectives of the Study
+General Objective
+The main objective of this study is to design, develop, and evaluate a smart monitoring system that automatically detects motorcycle riders not wearing standard helmets and records violation evidence to support efficient traffic law enforcement in the Municipality of Odiongan.
+Specifically, this study aims: 
+1.To develop a dual-camera surveillance system for detecting motorcycle riders without helmets or with non-standard helmets. 
+2.To design and develop an integrated monitoring system connected to a centralized database that supports the following key features:
+A.Web-based administrative dashboard for system monitoring and      management;b. Real-time monitoring with live camera feeds;c. Automated detection alerts and helmet violation tracking;d. Storage of violation records including images, plate numbers, dates, andlocations;e. Notification system for sending violation alerts to riders via SMS or email;f. Generation of reports and analytics for monitoring and decision-making and
+Identification of peak hours, locations, and dates with frequent helmet violations;
+
+3.To evaluate the systemâ€™s accuracy, reliability, and performance efficiency using ISO/IEC 25010 quality characteristics.
+
+Purpose and Description of the Study
+The goal of this study is to strengthen the enforcement of motorcycle safety rules better by using automation and computer vision-based image analysis. The iCapture system was made to detect motorcycle riders who are not wearing standard helmets and record violations without requiring roaded stops. This system uses two cameras: the first camera captures images of motorcycle riders and identifies whether each rider is wearing a standard helmet through the use of Artificial Intelligence (AI) and computer vision technologies. The YOLOv11 deep learning model analyzes the live video feed captured by the detection camera and classifies riders into three categories: riders wearing standard helmets, riders without helmets, and riders wearing a non-standard or â€œnutshellâ€ helmets. The classification process is based on trained image datasets and real-time object detection techniques that allow the system to recognize helmet usage automatically. Meanwhile, the second camera captures images of the vehicleâ€™s license plate and extractâ€™s the plate number using optical character recognition (OCR) to serve as verifiable evidence whenever a violation is detected and stores all recorded data in a centralized database designed for future integration with the Land Transportation Office(LTO).
+The web-based administrative dashboard is really useful for keeping an eye on camera feeds and recorded footage of people breaking the rules. It also helps with taking action when someone breaks the rules. The system sends out alerts away and keeps detailed records of each time someone breaks the rules. You can even search for records by looking at the license plate number the date it happened where it happened and if the person got in trouble or not. Each record of someone breaking the rules has a picture to prove it the time it happened and what the person did wrong like not wearing a helmet or wearing a helmet that's not good enough. The system is also good for checking if someone really broke the rules saying they did not break the rules or taking action against them. It can even make reports. Look at all the records of people breaking the rules which helps the people, in charge see what is happening and keep an eye on places where a lot of people break the rules.
+This automated monitoring helps make sure that the helmet ordinance is enforced consistently and fairly. There will be chance of arguments between the people enforcing the rules and the motorist. It also helps make our traffic management more transparent. The authorities will be able to quickly and accurately identify people who break the rules with the help of technology like AI and CV.
+The main goal of the iCapture, is to make the roads safer, in the Municipality of Odiongan. It does this by making sure people wear helmets when they ride motorcycles and by promoting use of motorcycles with the help of technology.
+Significance of the Study
+The iCapture system offers significant contributions to improving public safety and traffic law enforcement in LTO Odiongan.
+Land Transportation Office: The system enhances data management and accelerates the processing of traffic violations.
+Traffic Enforcers: it reduces exposure to risk and human error by promoting no-contact enforcement.
+Motorcycle Riders: It encourages helmet compliance, raising awareness about road safety and reducing accident-related injuries.
+Community: It contributes to a safer and more disciplined road environment, promoting responsible driving behavior and sustainable traffic solutions
+Scope and Delimitations
+This study focuses on the design and development of iCapture, a dual â€“ camera monitoring system in the Municipality of Odiongan to detect motorcycle helmet violations and read vehicle license plates automatically.
+The system checks whether motorcycle riders are wearing standard helmets, wearing non-standard helmets, or riding without helmets. When violation is detected, iCapture captures photographic evidence of the rider and the vehicleâ€™s license plate to centralize database designed for future integration with the Land Transportation Office(LTO).
+However, the scope of this study is limited to motorcycle monitoring and  license plate recognition. The system does not detect other traffic infractions, such as speeding, counterflowing, illegal parking, or running a red light.
+The iCapture system works on a local network and supports offline detection and  data recording. It needs internet to sync data, access remotely and connect with the Land Transportation Office (LTO) database in the future. If thereâ€™s no internet the system will still. Store violations locally. It won't be able to verify and transmit data externally.
+In case of a power outage the system cease operation unless supported by a backup power source such as uninterruptable power supply(UPS). Without one, live monitoring, detection and recording will stop. This might cause missed violations during the outage.
+The systemâ€™s performance can be affected by things like lighting, weather, camera position and blockages. These factors can impact detection accuracy and OCR performance. Â The AI model is trained to classify riders into three groups: those with helmets those without helmets and those with "nutshell" helmets.Â It may struggle to accurately tell helmet types apart if they are unusual partially blocked or of poor image quality. This might lead to positives or misclassification.
+The proposed iCapture system may also operate under the authority of the local traffic enforcement office or municipal government units responsible for implementing helmet ordinances. Although the system is designed with possible LTO integration, it can function independently at the municipal level by assisting local authorities in monitoring, documenting, and enforcing helmet-related violations. The system may therefore complement existing enforcement procedures through coordination with municipal traffic offices.
+Integration with the LTO database is currently simulated, serving as a prototype for future system development. Full-scale implementation of the System requires the cooperation and authorized of concerned government agencies, At present, development is limited to a controlled setting within the Municipality of Odiongan. Additionally, system performance may be affected by environment factors, such as lighting, weather conditions, and camera placement. While variations in real-world traffic conditions may influence detection accuracy. To prevent errors, all recorded violations must be verified through the administrative dashboard prior to issuing any enforcement actions.
+
+
+
+
+
+
+
+
+
+
+
+   CHAPTER II
+REVIEW OF RELATED LITERATURE AND STUDIES
+This chapter presents the relevant literature and studies that support the development of the proposed system, iCapture: A Smart Monitoring System for No-Contact Apprehension in the Municipality of Odiongan. It is organized into six sections: theoretical foundations, review of related literature, review of related studies, synthesis, research gap, and contribution of the study.
+RELATED LITERATURE
+Road Safety and Public Protection
+Road safety is very important for people. This is especially true in countries where a lot of people use motorcycles to get. The World Health Organization said in a report that came out in 2023 that a lot of people die from road accidents. Motorcyclists are more likely to die in accidents in countries. The Philippines has a lot of motorcycle accidents too. More people in the Philippines are buying motorcycles because they are getting cheaper. People should always wear helmets when they ride motorcycles. Some studies have shown that helmets are very important. The World Bank said in a report from 2022 that wearing a helmet can save a lot of lives. If people wear helmets correctly it can reduce the number of deaths by 42 percent and serious head injuries by 69 percent. Road safety and motorcycle safety are crucial and road safety measures like wearing helmets can make a difference, in saving lives especially for motorcyclists.
+In terms of the local context, the Department of Transportation Philippines (2021) reported that motorcycle-related accidents continue to increase each year, highlighting a growing concern for road safety nationwide. This rising trend underscores the urgent need to strengthen the implementation and enforcement of existing traffic laws, particularly those related to helmet usage. One of the key legislations addressing this issue is Republic Act No. 10054, also known as the Motorcycle Helmet Act of 2009, which mandates all motorcycle riders to wear standard protective helmets while traveling on public roads. Despite the presence of this law, compliance among riders remains inconsistent due to factors such as weak enforcement, lack of monitoring resources, and limited public awareness. As a result, many riders continue to disregard safety regulations, increasing their risk of severe injury or death in the event of accidents. This situation highlights the necessity of integrating technology-driven solutions, such as automated monitoring systems, to support law enforcement agencies in ensuring stricter compliance and improving overall road safety.
+In addition to that, recent studies published by Asian Development Bank (2024) noted that incorporating technology into road safety measures is effective in encouraging compliance and lowering the number of accidents. The study noted that technology can help address the limitations of manual policing of traffic. This is in line with the objective of developing technology such as iCapture for the improvement of public safety.
+
+Traffic Law Enforcement and Compliance Behavior
+In recent studies, researchers have highlighted that HVE is important in enhancing the compliance with traffic laws. This approach is based on combining an active form of enforcement with visible components like the use of marked patrol cars, signs, and campaigns aimed at creating a sense of deterrence. As highlighted by the National Academies of Sciences, Engineering, and Medicine (2024), this strategy can increase compliance because it makes the enforcement process visible and frequent. Research findings indicate that when drivers anticipate getting caught or penalized for disobeying traffic rules, their behavior changes positively. 
+These technology-based enforcement systems rely not only on software algorithms but also on physical hardware components such as surveillance cameras, processing units, and networking devices to function effectively in real-world environments.
+In addition to this, technology-enforced systems have been proven to increase efficiency and effectiveness in traffic management. According to a study conducted by Albert et al. (2021), automation and technological assistance in enforcement activities can lead to reduced use of manual policing without losing consistency in violation detection. The use of technology will also ensure that human errors and biases are minimized, thus creating an objective and evidence-based enforcement process. Additionally, technology allows for constant supervision and consistent enforcement, which enhances compliance in the long run. 
+No Contact Apprehension Policy (NCAP)
+The recent deployment of the NCAP in cities has proved that the policy is highly effective in enhancing traffic discipline and efficiency in the apprehension process. According to Metropolitan Manila Development Authority (2023), the NCAP system is very efficient in increasing the capacity of law enforcement personnel in monitoring infractions owing to the utilization of closed-circuit TV (CCTV) cameras. It decreases the possibility of apprehending the violators physically, and therefore there will be no traffic jams, nor will any disputes arise between law enforcers and motorists.
+Moreover, literature reviews concerning automated traffic enforcement indicate the contribution of NCAP toward ensuring a fair and impartial administration of traffic rules. According to Perez et al. (2022), technology-based traffic enforcement systems limit human involvement, thus minimizing the possibility of biased policing and corruption. In addition, the study demonstrated that automation in traffic enforcement helps ensure accurate documentation since it collects live footage as proof. Therefore, these results support the use of NCAP as an effective model for contemporary traffic control systems. Moreover, NCAP is relevant to the operation of the proposed iCapture system.
+Hardware Components in Monitoring Systems
+Hardware components are fundamental in the performance and reliability of real-time Monitoring systems used in traffic monitoring. According to Deshpande et al. (2025), the integration of high-resolution surveillance cameras, efficient processing units, and edge devices enables faster image acquisition and real-time data processing. These components ensure that video streams are captured clearly and processed with minimal delay, which is essential for accurate detection and recognition tasks. Additionally, studies have shown that the use of dedicated hardware, such as GPUs and optimized edge computing devices, significantly improves system performance by reducing latency and enhancing computational efficiency (Sanchana & Eliyas, 2023). This highlights the importance of selecting appropriate hardware to support the overall effectiveness of automated monitoring systems.
+Surveillance cameras serve as the primary data acquisition component in real-time monitoring systems. High-resolution cameras are essential for capturing clear images and video frames that can be accurately processed by computer vision algorithms. According to Deshpande et al. (2025), the use of high-definition cameras significantly improves object detection accuracy, especially in dynamic traffic environments where motion, lighting, and occlusions are common. Furthermore, studies highlight that camera placement, angle, and frame rate directly affect the quality of detection and recognition tasks. Properly configured cameras ensure that important features such as helmet presence and license plate details are captured clearly, which is critical for reliable system performance.
+The processing unit is responsible for executing the computational tasks required for real-time detection and analysis. This includes running deep learning models, processing video streams, and handling data storage operations. According to Sanchana and Eliyas (2023), the integration of GPU-based processing units significantly enhances the speed of AI inference, enabling real-time detection without delays. Additionally, powerful processing units reduce system latency and improve overall efficiency, especially when handling multiple video streams simultaneously. The performance of the system is highly dependent on the capability of the processing hardware, as insufficient computational resources may lead to slower detection and reduced accuracy.
+Edge devices play a vital role in modern intelligent monitoring systems by enabling data processing closer to the source of data collection. Instead of relying entirely on centralized servers, edge computing allows initial processing to occur locally, reducing latency and bandwidth usage. According to Deshpande et al. (2025), edge devices improve system responsiveness and reliability, particularly in environments with unstable or limited internet connectivity. These devices support real-time decision-making by performing immediate analysis of captured data before transmission to central systems. As a result, edge computing enhances the scalability and efficiency of automated monitoring systems, making them more suitable for real-world deployment scenarios. These hardware components work together with software modules to form a complete and functional intelligent monitoring system.
+
+
+
+
+Related Studies
+Helmet Detection using Artificial Intelligence
+Automating Helmet Usage Detection: A YOLOv8-Based Framework (Shevtekar & Langhi, 2024). The current study has been performed with a view to detecting the use of helmets using the YOLOv8 system. From the results of the research, it is clear that the model has exhibited very efficient performance as compared to previous versions of YOLO. The YOLOv8 successfully in detecting helmet usage despite of changes in traffic flow and weather conditions.
+CNN-Based Automatic Helmet Violation Detection Warris et al.(2022) designed a helmet violation detection model using a Convolutional Neural Network (CNN) within an intelligent transportation system. The results revealed that the model achieved high accuracy in identifying whether riders were wearing helmets. The study also showed that deep learning techniques can address challenges such as rider posture, helmet variations, and weather conditions, making the system reliable in real-world scenarios.
+Helmet Detection using YOLOv4 (Ji et al., 2022) utilized YOLOv4 model was used in the analysis of detecting the use of helmets by motorcyclists. The results proved that the detection rate was impressive and fast. It could work effectively in difficult conditions like dim light and heavy traffic, which shows that using YOLO models for detection can be successful.
+Motorcycle Helmet Detection using YOLOv11 According to (Tomas & Doma, 2023), the YOLOv11 deep learning algorithm was used in this paper for identifying the use of motorcycle helmets in the Philippines. The authors employed a data set that consists of motorcycle drivers in practical traffic scenarios. In this way, the YOLOv11algorithm could determine whether a driver is using a helmet or not based on their images. It is proven from the results that YOLOv11 can detect with speed and accuracy. This method is efficient in processing images while ensuring detection accuracy, regardless of the environmental changes like variations in lighting and motion.
+These studies demonstrate that artificial intelligence, particularly YOLO and CNN models, are highly effective in detecting helmet violations. However, most of these studies focus only on detection and do not include additional system components such as license plate recognition and database integration. The proposed iCapture system addresses this limitation by combining detection with OCR, database storage, and system monitoring.
+Optical Character Recognition (OCR) and License Plate Recognition
+Helmet Detection with Automatic License Plate The study of (Bambodkar et al.,2022), both OCR and computer vision algorithms were used to read license plates on vehicles. Findings from this study indicate that the combination of helmet recognition and OCR increases the effectiveness of violator identification. It was clear in the research that the significance of OCR technology is to convert image data into readable text.
+Philippine License Plate Recognition Using Faster R-CNN (2019). Deep learning was applied to the study on license plate recognition in the Philippines. Results showed that the algorithm could accurately extract the license plate numbers despite the presence of different environmental factors, including light and movement. The study thus proved that OCR and deep learning are practical for real-world use cases.
+Automatic Number Plate Recognition System using Deep Learning (Kumar et al., 2021) highlights a system based on deep learning was created which can detect and recognize license plates. The findings indicated that the proposed system works efficiently in real-world situations despite complicated traffic conditions. The role of OCR in detecting violations was also emphasized in this research.
+License Plate Recognition using Computer Vision Techniques (2020)In this study, different approaches for computer vision and image processing in license plate recognition were considered, specifically the application of image preprocessing techniques in combination with Optical Character Recognition (OCR). These researchers used image processing techniques such as noise removal, contrast improvement, and edge detection in order to enhance the quality of the images before OCR analysis. Based on their results, the combination of image preprocessing with OCR greatly enhanced the effectiveness of the system, considering that actual environments may hinder recognition due to lighting and motion problems, among others.
+This is illustrated through the studies provided above which show the significance of OCR in traffic monitoring systems. Nonetheless, the majority of the systems consider OCR an independent component in the process of detection and enforcement of violations. Contrary to this, the suggested iCapture system includes OCR as an inherent part of the entire process of violation detection. Once the AI model detects a violation regarding the use of helmets, the system will automatically capture the relevant images and utilize OCR technology in extracting the license plate numbers. The information gathered will be saved in a database where it can be used in monitoring, verification, and enforcement of violations via the administrative dashboard.
+AI-Based Traffic Monitoring Systems
+Smart Traffic Violation Detection System using Artificial Intelligence (2023). The current research has come up with an AI traffic monitoring model capable of identifying several forms of traffic violations through computer vision and machine learning methodologies. The model relied on the use of surveillance cameras to gather real-time traffic data that were later analyzed using AI technologies to detect traffic rule infractions such as inappropriate driving practices and failure to adhere to the set traffic rules. Findings revealed that the model recorded increased levels of accuracy and efficiency in comparison to conventional traffic monitoring methods. The automation of the process led to decreased levels of errors in the process and constant detection outcomes in various environmental situations.
+The research is relevant to the proposed iCapture because it shows that there is merit in using artificial intelligence to automate traffic violation detection systems. Like the system mentioned above, the iCapture also makes use of artificial intelligence through the use of YOLOv5 to detect helmet violations in real time. Nonetheless, while the above research concentrates on traffic violations in general, the iCapture is specifically designed to address violations involving motorcycles and their helmets. Moreover, while the former only discusses traffic violations in theory, the latter not only addresses them in real life but does so using a variety of components, including cameras, OCR, database, and web interface among others.
+Real-Time Helmet Detection and Notification System (2020). The experiment led to the creation of a real-time monitoring solution for recognizing motorbike riders without helmets and notifying the offenders about their violations. Computer vision technologies were used as part of the solution, which allowed the system to process videos and detect the violations in real time. Upon detecting the violation, the system initiated a notification process. The findings showed that the use of automatic notification is crucial for improving compliance with the law since offenders receive instant feedback. It was also found that real-time monitoring is highly beneficial for enforcing traffic laws because it eliminates the need for manual monitoring.
+This study is relevant to the proposed iCapture system as it highlights the importance of integrating real-time detection with an automated notification feature. Similar to the referenced system, iCapture performs real-time helmet detection using AI and provides alerts for detected violations. However, the proposed system extends this functionality by incorporating additional components such as a dual-camera setup, OCR for license plate recognition, database storage, and a web-based dashboard for monitoring and verification.
+Real-Time Motorcycle Helmet Detection using YOLOv3 (2020) In this experiment, the YOLOv3 framework was used for detecting individuals riding a motorcycle without wearing helmets in real-world traffic situations. This system took the assistance of video inputs from cameras installed in such traffic environments, and after applying various deep learning techniques, it was able to detect the use of helmets. It was found out that the YOLOv3 framework provided faster detection along with high levels of accuracy. This indicates that real-time detection frameworks are useful in traffic law enforcement operations.
+Automated Traffic Monitoring using Deep Learning (2021) In the paper, a deep learning model for the development of traffic surveillance system that could analyze large amounts of traffic data by using sophisticated artificial intelligence techniques has been developed. It was demonstrated that such a system would be able to analyze the real-time video data to detect and classify different types of traffic behavior. It was found out that the use of such a surveillance system considerably These studies show that AI-based systems significantly improve traffic monitoring and enforcement by enabling continuous, real-time, and automated detection. However, most existing systems are limited to detection and notification functionalities only. In contrast, the proposed iCapture system extends these capabilities by integrating multiple components into a complete monitoring framework. In addition to real-time detection using YOLOv5, the system incorporates a dual-camera setup for improved data capture, OCR for automatic license plate recognition, a centralized database for data storage, and a web-based dashboard for monitoring, verification, and reporting. This integration allows the iCapture system to not only detect violations but also manage, process, and enforce them effectively within a no-contact apprehension system suitable for real-world implementation.
+Integrated Hardware and Software Monitoring Systems
+Automated Motorcycle Helmet Detection using YOLO and CNN (Sanchana & Eliyas, 2023). The study involved the use of deep learning algorithms including YOLO and Convolutional Neural Networks (CNN), together with hardware components like surveillance cameras, to come up with a real-time helmet detection system. In this case, the traffic videos were captured by the cameras, while the YOLO algorithm detected objects in the video feeds, and the CNN classified whether or not helmets were used. From the results, it is evident that the incorporation of both YOLO and CNN increased accuracy and efficiency in the performance of the system, especially in a real-time setting. 
+This study is relevant to the proposed iCapture system as it emphasizes the importance of combining artificial intelligence with physical hardware components to achieve effective real-time monitoring. Similar to the referenced study, the iCapture system integrates deep learning models with a dual-camera setup to detect helmet violations. However, the proposed system extends beyond detection by incorporating additional functionalities such as OCR for license plate recognition, centralized database storage, and a web-based dashboard for monitoring, verification, and reporting. This integration enables iCapture to function as a complete no-contact apprehension system, supporting not only accurate detection but also efficient data management and enforcement in real-world traffic environments.
+Computer Vision-Based Helmet Detection and Vehicle Identification (Deshpande et al., 2025). In this paper, an innovative traffic surveillance system employing computer vision and deep learning was created to detect helmets and classify motorcycles as well as vehicles. High-resolution cameras were employed alongside efficient hardware components in order to capture and process data from traffic effectively. Deep learning was employed in order to analyze the images, and accurately classify helmet wearing as well as motorcycle detection. In addition, deep learning algorithms can be used to perform vehicle detection from images. From the results, it is evident that the combination of hardware optimization and artificial intelligence greatly enhances performance parameters such as accuracy and processing speed among others.
+This research is pertinent to the proposed iCapture system since it shows the significance of using computer vision, deep learning, and other hardware optimizations to create monitoring devices. As seen in the above-mentioned study, the iCapture system works through the use of cameras and machine learning algorithms to detect helmet violations and license plates. Nonetheless, unlike the mentioned study, the iCapture system improves on the said technology through the use of two cameras to detect violations better, automatic OCR for license plate numbers, and even includes databases that store information in a centralized manner and a web portal to view the data.
+Edge Computing for Real-Time Monitoring Systems (2022). The current research investigates the use of edge computing devices in the context of real-time monitoring systems, specifically in places where the need is to process the collected data instantaneously. Edge computing refers to the process where data processing occurs not on centralized servers but rather closer to the place of collection, like cameras and sensors. The results of this study showed that the use of edge computing devices greatly reduced latency times and improved the performance of systems as well. In addition, it became possible to make decisions quickly because of the reduced delay times between data collection and data analysis.
+This study is relevant to the proposed iCapture system as it emphasizes the importance of processing data near the source to achieve efficient real-time monitoring. Similar to the concept presented, the iCapture system performs initial processing of video feeds from the dual cameras through a local processing unit, allowing immediate detection of helmet violations without relying solely on cloud-based systems. However, the proposed system extends this approach by integrating AI-based detection, OCR for license plate recognition, database storage, and a web-based dashboard for monitoring and enforcement. This combination enables iCapture to maintain fast and reliable performance while supporting a complete no-contact apprehension system suitable for real-world deployment.
+Intelligent Transportation Systems using AI and Hardware Integration (2021). This study examined the integration of artificial intelligence models with hardware components such as surveillance cameras, processing units, and networking devices in intelligent transportation systems. The system utilized AI algorithms to analyze real-time traffic data captured by cameras, enabling automated detection and monitoring of road conditions and violations. The results showed that combining hardware and software significantly improves system efficiency, scalability, and reliability. The integration allows continuous data acquisition, faster processing, and more accurate detection results, making the system suitable for large-scale traffic monitoring applications. The study also emphasized that the coordination between physical devices and intelligent algorithms is essential for building effective and sustainable smart traffic solutions.
+This study is relevant to the proposed iCapture system as it highlights the importance of integrating AI with hardware components to achieve efficient and reliable monitoring. Similar to the referenced study, iCapture combines deep learning models with a dual-camera setup and a processing unit to perform real-time helmet detection. However, the proposed system further extends this integration by incorporating OCR for license plate recognition, centralized database storage, and a web-based dashboard for monitoring, verification, and reporting. This allows the iCapture system to function as a complete no-contact apprehension solution that not only detects violations but also supports enforcement, data management, and system scalability for real-world implementation.
+                                                CHAPTER III
+    TECHNICAL BACKGROUND
+TECHNICAL BACKGROUND
+This chapter presents the technical background of the proposed system, including the technicality of the project, hardware and software specifications, technologies used, system operation, and installation instructions. The chapter explains the technical foundation of iCapture: A Smart Monitoring System for No Contact Apprehension for the Municipality of Odiongan.
+Technicality of the Project
+The proposed iCapture system is an intelligent image-processing and detection system designed to detect motorcycle riders who are not wearing standard helmets. The project applies artificial intelligence, image processing, and database management to support no-contact apprehension in the Municipality of Odiongan.
+The system uses a dual-camera setup. The proposed system uses high-resolution surveillance cameras, a workstation with GPU support, and edge-processing devices to detect and capture violations. The first camera functions as the detection camera responsible for monitoring motorcycle riders and identifying helmet violations through AI processing. The second camera serves as the plate capture camera focused on obtaining clearer images of vehicle license plates for OCR processing. These devices work together with the processing unit to support real-time monitoring and violation detection. The first camera is responsible for monitoring the road scene and identifying motorcycle riders together with their helmet status. The second camera is focused on capturing clearer images of the vehicleâ€™s plate number for recognition and evidence recording. Once a violation is detected, the system automatically captures the necessary image evidence, records the date and time of detection, and stores the details in a centralized database for review by authorized personnel.
+Unlike manual monitoring, the proposed system reduces dependence on direct human observation. It improves the consistency of helmet-law enforcement by providing automated detection, digital evidence storage, and organized record management. The system also includes an administrative dashboard where traffic personnel or authorized users can monitor detections, review violation records, and manage reports.
+From a technical perspective, the project combines the following major components:
+HARDWARE:
+Surveillance Camera System 
+Processing Unit (Edge Device / Server)
+Network & Connectivity
+Storage Hardware
+SOFTWARE:
+Computer Vision Module Helmet Detection
+Image Capture Module Evidence Collection
+OCR Module Plate Number Extraction
+Database Module Data Storage
+Dashboard Module (Monitoring & Admin)
+These components work together to create a smart and efficient traffic monitoring system suitable for prototype implementation in Odiongan.
+
+Technical Specifications
+This section presents the hardware and software requirements necessary for the development and operation of the iCapture system.
+Table 3.1 Hardware Specifications
+Hardware
+Specification
+Computer/Workstation
+Intel Core i5 / Ryzen 5 or higher
+Graphics Processing Unit
+NVIDIA GPU recommended for faster AI inference
+Memory (RAM)
+Minimum of 16 GB
+Storage
+1TB
+Detection Camera
+1080p wide-angle camera
+Plate Capture Camera
+1080p focused camera
+Monitor
+1920 Ã— 1080 display
+Network Device
+Router or switch for local connectivity
+Power Protection
+UPS or surge protector
+The hardware listed above supports the real-time video processing requirements of the proposed system. The workstation handles the execution of the AI model, video stream processing, OCR, and dashboard services. The cameras serve as the main input devices for road monitoring and evidence capture.
+Software
+Version/Type
+Operating System
+Windows 10/11 or Linux
+Programming Language
+Python 3.8 or higher
+Web Framework
+Flask
+Computer Vision Library
+OpenCV
+Deep Learning Framework
+PyTorch
+Object Detection Model
+YOLOv11
+Table 3.2 Software Specifications
+
+OCR Engine
+Tesseract OCR
+Database Management System
+MySQL
+Frontend Technologies
+HTML, CSS, JavaScript
+
+
+The proposed iCapture System uses MySQL to store violation information, including the violation code, plate number, date and time, camera location, violation type, confidence scores, review status, and evidence-file references. Rider and plate images are not stored directly in the database; they are compressed as JPEG files at 85% quality, limited to a maximum resolution of 1280 Ã— 720 pixels, and saved in date-organized server folders. The current server has a total storage capacity of 510.30 GB, with 352.56 GB presently available. For capacity planning, the system allocates a conservative maximum of 1 MB per confirmed violation for the combined rider and plate images. At a projected maximum of 500 confirmed violations per day, approximately 500 MB of evidence would be generated daily and 15 GB monthly. Evidence remains active for 90 days before being transferred to archive storage for an additional 365 days, resulting in a maximum rolling requirement of approximately 227.5 GB over 455 days, which remains within the available capacity. To prevent storage exhaustion during continuous operation, the system does not save the continuous video stream or every processed frame; it stores evidence only for confirmed violations and performs automated hourly maintenance for archival and expiration. It also provides storage alerts at 80% utilization, critical warnings at 90%, and emergency warnings at 95%, while allowing archive files to be transferred to an external storage device when additional capacity is required. The software requirements provide the development environment and operational framework for the project. Python serves as the main programming language because of its compatibility with machine learning and computer vision tools. Flask is used for the web-based dashboard, while MySQL manages the storage of captured evidence.
+Details of the Technologies Used
+This section explains the technologies used in the design and development of the iCapture system.
+Hardware Technologies
+Computer/Workstation
+The computer or workstation serves as the main processing unit of the system. It runs the detection model, handles video input from the cameras, stores violation records, and supports the administrative dashboard.
+Detection CameraThe detection camera captures live road footage and continuously sends video frames to the system.
+Plate Capture CameraThe plate capture camera is focused on capturing clear images of the vehicleâ€™s license plate.
+MonitorThe monitor displays the system interface and dashboard.
+Router or Local Network DeviceThe network device connects all system components such as cameras, workstation, and dashboard.
+Power Backup DeviceThe UPS provides backup power during outages and protects the system from sudden shutdowns.
+The iCapture system employs various hardware elements whose functionalities involve capturing the activities on the roads for rule enforcement. The computer acts as the heart of the system since it is where the application that controls all the functionalities such as reading video footage, identifying helmet violations, and reading license plate numbers operates. The detection camera serves as the device that captures the video of what happens on the roads in order to detect motorbikes and identify whether the bikers are using helmets. On the other hand, the plate capture camera is responsible for taking images of the license plate in order to allow the system to read them effectively. The monitor helps to display the live dashboard of the system, which the administrator uses in viewing the ongoing activities in the system. Lastly, the router is responsible for ensuring that all the devices connected to it can communicate with one another effectively. Besides, the power backup device or UPS helps to ensure that the system continues working during any power interruption.
+Software Technologies
+Python
+Python serves as the backbone of the iCapture system, handling backend development, video processing, YOLOv11 model execution, OCR, and database integration within a unified workflow. 
+Flash
+Flask is used to develop the web-based administrative dashboard of the iCapture system. It manages system routing, user authentication (Admin, LTO), and allows communication between the backend processing system. Through Flask, authorized personnel can monitor violations, review records, and manage reports in real time.
+OpenCVOpenCV is used for handling video streams from the detection and plate capture cameras. In the iCapture system, it processes image frames, performs preprocessing (such as resizing and filtering), and captures evidence images when a helmet violation is detected. It acts as the bridge between hardware cameras and the AI detection module.
+PyTorch        PyTorch provides the framework for loading and running the deep learning model. It is used to support the implementation of YOLOv5.
+YOLOv11        YOLOv11 is the core object detection model used in the iCapture system. It detects motorcycles and classifies riders into categories such as with helmet, without helmet, and non-standard helmet. This supports real-time violation detection, which is essential for no-contact apprehension.
+Tesseract OCR         Tesseract OCR is used to extract license plate numbers from captured images. In the system workflow, once a violation is detected, the plate image is processed using OCR to convert it into readable text. This allows automatic identification of the vehicle for recording and enforcement.
+MySQL         MySQL serves as the central database of the iCapture system. It stores all system data including violation records, captured images, timestamps, plate numbers, and review status. It ensures organized storage and retrieval of enforcement data.
+HTML, CSS, and JavaScript       These technologies are used to build the front-end interface of the system dashboard. They provide the layout, design, and interactivity of the admin. Through this interface, admin can view violations, monitor live feeds, and manage system operations. 
+How the Project Works
+The iCapture system begins its operation by receiving live video input from the installed cameras. The detection camera continuously captures the road scene and sends video frames to the processing unit. The system analyzes these frames using the YOLOv11 model to detect motorcycles and determine whether the rider is wearing a standard helmet, not wearing a helmet, or wearing a non-standard helmet.
+If the system identifies a violation, it triggers the evidence capture process. At this stage, the corresponding image is saved, and the plate capture camera or cropped image region is used for plate number extraction. The OCR engine processes the image and attempts to identify the plate number characters.
+After processing, the system stores the following information in the database:
+captured image or evidence file 
+date and time of detection 
+location or camera source 
+detected violation type 
+recognized plate number 
+review status 
+The authorized administrator can then access the dashboard to review the captured violations. The dashboard displays live monitoring feeds, recorded violations, and system records. The administrator may verify the violation, mark it for further action, or dismiss it if the detection is identified as a false positive.
+The system is designed to process multiple moving objects simultaneously through real-time AI-based object detection. The YOLOv11 model can independently identify several motorcycles within a single video frame and classify each rider based on helmet usage. The dual-camera setup further improves accuracy by separating helmet detection from plate capture processing, allowing the system to distinguish multiple riders even in moderate traffic conditions.
+The overall workflow of the project can be summarized as follows:
+Live camera captures road footage 
+AI model analyzes the frame 
+Helmet violation is detected 
+Evidence image is captured and stored 
+OCR extracts the plate number 
+Data is saved to the database 
+Admin reviews the violation through the dashboard 
+Through this process, the system provides a more efficient and consistent approach to monitoring helmet-law violations without requiring constant roadside apprehension.
+
+Installation Instruction
+This section presents the general procedure for installing and preparing the iCapture system for operation.
+Install the operating system and ensure that the workstation meets the required hardware specifications. 
+Install Python 3.8 or higher on the host computer. 
+Install the required Python libraries, including Flask, OpenCV, PyTorch, and other dependencies needed by the project. 
+Install and configure MySQL database server. 
+Create the project database and initialize the required tables for cameras, violations, evidence, and logs. 
+Install the OCR engine and configure Tesseract OCR path settings. 
+Connect the detection camera and plate capture camera to the workstation or local network. 
+Place the trained YOLOv11 model weights and project files in the correct system directory. 
+Update the configuration file for database credentials, storage paths, and camera sources. 
+Run the Flask application and verify that the dashboard loads successfully. 
+Test the live camera feed, violation detection, image capture, OCR output, and database recording. 
+Confirm that the admin dashboard can display records and monitor the system properly. 
+Once these steps are completed, the system is ready for prototype testing and demonstration.
+
+Chapter IV
+Methodology
+Research Design
+This study utilizes aÂ developmental research design. This approach is appropriate as the primary goal is to design, develop, and evaluate a functional integrated hardware and software system consisting of cameras, processing units, and AI-based modules artifact theÂ iCaptureÂ systems that solves a practical problem in traffic enforcement. The research focuses on the systematic development of the tool and the validation of its performance metrics (accuracy, precision, and speed) against the specific requirements of the Municipality of Odiongan.
+4.1 Software Development Methodology
+The development of theÂ iCaptureÂ system follows theÂ Prototyping Model, structured into five distinct phases as outlined in the project schedule. This methodology was selected because it allows for the iterative testing and refinement of the AI models (YOLOv11 and OCR), which is essential when dealing with the variability of real-world traffic data.Â Â Â 
+
+Source: Adapted from Pressman, R. S. (2020). Software Engineering: A Practitionerâ€™s Approach.                 Figure 4.1: Prototyping Model for iCapture System Development
+4.1.1 Planning & Analysis Phase
+Â The development of the system followed the prototyping model, as depicted in Figure 4.1. In this phase of the study, the researchers identified the basic requirements for the development of the iCapture system through data collection and system analysis.
+In particular, the data collection activity was conducted with the assistance of the Land Transportation Office in the Municipality of Odiongan. The researchers were able to observe the real-world conditions of the traffic environment, which include the road width, traffic density, camera placement feasibility, and lighting conditions at various times of the day. These environmental conditions are critical in the development of AI-based system applications, especially in the optimization of the YOLOv11 and Optical Character Recognition algorithms.
+In line with this, this phase of the research was also concerned with identifying the system inputs, processes, and outputs, as specified by the Prototyping Model. For one, the research team identified the functional requirements of the system, such as real-time detection of helmets, recognition of plate numbers, recording of violations, and automated data transmission. Other functional requirements include the accuracy, speed, and reliability of the system under different environmental conditions.
+Moreover, the hardware and software specifications of the system were identified based on the gathered data. This includes the selection of surveillance cameras, processing units, and development tools needed for continuous monitoring of the system. The output of this phase of the research was utilized as a guide for the succeeding phase of the Prototyping Model, which is â€œQuick Design.â€
+The hardware configuration, including camera placement and processing unit capability, was carefully planned to ensure accurate real-world deployment.
+4.1.2 System DesignÂ Phase 
+This phase focused on the architectural blueprint of the system. The researchers designed the Data Flow Diagrams (DFD) to map how video feeds from the dual cameras are processed into database records. The database schema was designed to simulate the LTO registry, ensuring it can store captured images, timestamps, and plate strings.
+The hardware architecture was also designed, including the positioning of dual cameras, connectivity of the processing unit, and integration with the local network.
+4.1.3 DevelopmentÂ Phase
+The development phase included the physical setup and configuration of hardware components such as cameras, processing units, and network devices to support real-time system operation.
+The core construction of the system occurred in this phase.
+Video Capture & DB Setup:Â The dual-camera feed was integrated into the Python backend, and the MySQL database was initialized.
+AI Model Training (OCR):Â The Optical Character Recognition model was trained to recognize Philippine license plates using transfer learning.
+Violation Logic Code:Â The YOLOv11 algorithm was implemented to distinguish between three classes: Rider with Helmet, Rider without Helmet, and Rider with "Nutshell" Helmet.
+Dashboard Frontend:Â A web-based interface was built to display real-time alerts and stored violation logs.
+4.1.4 Testing Phase
+ Testing was also conducted to ensure camera accuracy, processing speed, and system reliability under different environmental conditions.
+Â Testing was conducted to ensure system reliability.
+Unit & Module Testing:Â Individual components (e.g., just the camera feed, just the database connection) were tested for errors.
+Integration Testing:Â The system was tested as a whole to ensure that a detected violation triggers the correct database entry.
+Accuracy Optimization:Â The AI models were fine-tuned to reduce false positives (e.g., mistaking a hat for a helmet) and improve confidence scores.
+4.1.5 FinalizationÂ Phase
+The final phase involved documenting the system features, creating user manuals for the traffic enforcers, and preparing the final manuscript for the capstone defense.
+4.1.6 Research Environment
+The study and system testing were conducted in theÂ Municipality of Odiongan, Romblon. The cameras and capture devices will be strategically installed in high-traffic areas, intersections, and road sections commonly monitored by traffic authorities. Elevated camera placement will be used to obtain a wider and clearer field of view. The system utilizes high-frame-rate cameras and real-time image processing to continuously monitor moving vehicles, allowing it to capture riders even while traveling at moderate to high speeds. The locale was chosen due to the high volume of motorcycle traffic and the observed prevalence of non-compliance with helmet laws, making it an ideal testing ground for theÂ iCaptureÂ system.Â Â Â 
+4.1.7 Research Instruments and Technical Specifications
+The development utilized specific hardware and software tools to meet the processing demands of real-time computer vision.
+Hardware Requirements:
+Computing Unit:Â A PC equipped with a dedicated NVIDIA GPU (RTX series recommended) to support CUDA acceleration for YOLOv5 inference.Â Â Â 
+Cameras:Â A Dual-Camera setup; one wide-angle for scene analysis and one telephoto for license plate capture.Â Â Â 
+Memory:Â Minimum 16GB RAM to handle simultaneous video streams and model weights.Â Â Â 
+Software Requirements:
+Language:Â Python 3.8+ for backend logic.Â Â Â 
+Frameworks:Â PyTorch (v1.8+) for deep learning and OpenCV for image processing.Â Â Â 
+Database:Â MySQL for storing violation records.
+AI Model:Â YOLOv11 (You Only Look Once) for object detection.Â Â 
+4.2.1 Fishbone Diagram
+
+Figure 4.1 Fishbone diagram of the causes of inconsistent helmet enforcement
+The fishbone diagram summarizes the root causes of weak helmet enforcement. It highlights manpower limitations, manual procedures, poor visibility, weak measurement practices, and limited technology support. These causes explain why a smart monitoring system is needed and why the prototype focuses on automation rather than manual observation.
+4.2.2 Project Schedule (Gantt Chart)
+Table 4.1 Gantt chart for the development timeline
+
+
+The Gantt chart outlines the project activities from January to December 2026. The schedule includes analysis, requirements gathering, design, development,testing, documentation, and final revision. Breaking the work into manageable parts ensures that the prototype progresses in an organized and measurable manner.
+Analysis Phase
+
+Figure 4.2 Context diagram of the proposed system
+The context diagram shows how the iCapture Smart Monitoring System interacts with the LTO Odiongan, the LTO Database, and the Admin. The system receives a monitoring request from LTO Odiongan and provides roadside observation in return. It also communicates with the LTO Database for violation verification and query/record processing. The Admin receives alerts and logs from the system and can manage system configuration and user management. This diagram clarifies the system boundary and shows the direction of information exchange between the main system and its external entities.
+.
+
+
+
+4.3 User case diagram (LTO-Odiongan)
+
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 4.3 Use case diagram of the proposed system.
+The use case diagram identifies the main actors and functions of the iCapture Smart Monitoring System. The LTO can log in or register, view live feeds, capture violations, follow up or send reminders. The Admin can log in or register, approve accounts, generate reports, access records, perform system updates, and create announcements.
+The use case diagram identifies the main actors and functions of the iCapture Smart Monitoring System. Based on the diagram, the main actors are the LTO and the Admin. The LTO can log in or register, view live feed, capture violations, generate reports and access the dashboard. The Admin can log in or register, approve accounts, generate reports, access records, perform system updates, and create announcements. The diagram no longer includes the Rider/Motorcyclist actor and its functions, so the system focuses only on LTO and Admin operations.
+Use Case Scenarios
+Scenario 1: Detect a helmet violation: The LTO monitors the live camera feed. When the system detects a rider without a standard helmet, it captures the image, records the plate number, and stores the incident in the database.
+Scenario 2: Review and verify a case: The LTO opens the violation details page, reviews the rider and plate images, checks the linked record, and changes the case status to Verified or Dismissed.
+
+4.3 Entity Relationship Diagram (ERD)
+
+Figure 4.4 Entity relationship diagram of the proposed database.
+The Entity Relationship Diagram (ERD) presents the structure of the database for the proposed iCapture: A Smart Monitoring System for No-Contact Apprehension. The database stores data generated from hardware components such as cameras and processing devices.
+
+4.4 Table Summary Description
+
+Table Name
+Contents
+Purpose
+users
+Account information
+Stores access credentials and contact data
+violations
+Detected incident data
+Records the offence and evidence
+citations
+Issued citation details
+Tracks the case workflow
+camera_devices
+Camera and location data
+Manager monitoring hardware
+
+4.5 Data Dictionary
+Table Name
+
+Field Name
+    Data Type
+
+Length
+Format
+Notes
+users
+user_id
+Integer
+11
+PK
+Unique ID for system users
+violations
+violation_id
+Integer
+11
+PK
+Unique violation record
+citation
+citation_no
+Varchar
+20
+Unique
+Official citation number
+camera_devices
+camera_id
+Varchar
+15
+Unique
+IP address/ID of camera
+
+violation_evidence
+evidence_id
+Integer
+11
+PK
+Link to image/video file
+
+audit_logs
+log_id
+Integer
+11
+PK
+System activity tracking
+
+
+
+4.6 Capstone Module Listing
+
+Module
+Menus / Screens
+Focal Person
+Admin Module
+Login, Dashboard, Violations, Reports, Settings
+Traffic administrator
+Monitoring Module
+Live feeds, detection, capture, alerts
+System operator
+Database Module
+Logs
+Database maintainer
+Reporting Module
+KPI cards, trends, exports
+Enforcement supervisor
+
+
+PROTOTYPE:
+Figure 4.5
+Figure 4.5 shows the workflow of the iCapture system, from dual-camera monitoring and AI detection to violation capture and data storage. The LTO reviews the records and sends a notification to the rider.
+
+
+
+
+
+
+
+
+
+
+iCapture Sample Admin Page
+
+
+
+Figure 4.6 Admin Login Page
+Figure 4.6 shows the admin login page. It contains username, password, and the iCapture logo.
+
+    
+Figure 4.7 Dashboard
+Figure 4.7 shows the admin dashboard. It has live video feeds from cameras, a scrolling list of real-time alerts (timestamp, plate number, violation type), and key statistics.
+
+
+Figure 4.8 Camera Management
+Figure 4.8 shows the Camera Management Interface. It allows the administrator to add, configure, and manage IP cameras. The interface includes fields for the camera name, location, IP address, port number, username, password, and streaming settings. It also displays the camera's connection status and provides options to test, reconnect, edit, or deactivate the camera. 
+
+
+Figure 4.9 Violation
+
+Figure 4.9 shows the violation list page. The admin can filter records by plate number, date, location, and status. Each entry shows the date, time, location, and current status (Pending, Verified, Dismissed).
+
+
+Figure 4.10 Violation Details
+
+Figure 4.10 shows the violation details modal. It displays the captured rider image and plate image, LTO record status, and action buttons (Issue Citation, Mark as False Positive, Export Data).
+                                                                                                                                                                             
+
+
+Figure 4.11 Reports & Analytics
+
+Figure 4.11 shows the reports page. The system includes reports and analytics features that summarize violation trends according to date, time, and location. These reports help the LTO identify peak hours and areas where helmet violations frequently occur, supporting better traffic enforcement and decision-making. It has KPI cards (total violations today, active alerts, citations issued), a line graph for violation trends, a bar chart for violations by location, and a table of recent citations.
+
+
+
+
+
+Figure 4.12 Storage
+Figure 4.12 shows the Evidence Storage Management. It allows the administrator to monitor disk capacity, manage stored evidence, and track storage usage. It also provides storage status and historical metrics to ensure efficient management of traffic violation records.
+
+Figure 4.13 Storage
+Figure 4.13 shows the Storage Policy and Maintenance Interface. It allows the administrator to manage evidence retention, archiving, cleanup, and storage thresholds for efficient storage management.
+
+
+
+
+
+
+
+
+
+
+
+
+Figure 4.14 Settings
+
+Figure 4.14 shows the System Settings. It allows the administrator to configure the site name, timezone, and notification preferences for efficient system management and timely traffic violation alerts.
+
+
+
+Figure 4.15 Configuration and Account Settings
+
+Figure 4.15 shows the settings. The admin can manage API keys, adjust log levels, and update account credentials. 
+
+
+
+Figure 4.16 Settings
+
+Figure 4.16 shows the System Settings Interface. It allows the administrator to manage general settings, including the site name, timezone, and notification preferences. 
+
+
+
+
+
+
+
+1. Unit Testing
+Unit Testing is performed to examine individual components of the iCapture system separately before evaluating their combined operation. Each test checks whether a specific function produces the expected output using an appropriate input. This process helps the proponents identify errors in the camera connection, helmet detection, license plate image processing, evidence capturing, and database operations.
+4.7 Test Suite
+A test suite is a collection of related test cases prepared to check a particular module or function of the system. The following test suite is based on the functions identified in the iCapture manuscript. The expected results describe what should happen during testing; the actual results and status must be completed only after each test has been performed.
+Test Suite ID
+Test Suite
+Test Case ID
+Function / Test Case
+Test Description
+Expected Result
+UTS-01
+Camera Connection
+UT-01A
+Detection camera feed
+Check whether the configured detection camera feed can be accessed by the system.
+The detection camera feed is displayed or made available to the monitoring process.
+UTS-01
+Camera Connection
+UT-01B
+Plate-capture camera feed
+Check whether the configured plate-capture camera feed can be accessed by the system.
+The plate-capture camera feed is displayed or made available for plate-image capture.
+UTS-02
+Helmet Detection
+UT-02A
+Rider with helmet
+Test an image or video showing a rider wearing a helmet.
+The model identifies the rider/helmet condition according to the trained class.
+UTS-02
+Helmet Detection
+UT-02B
+Rider without helmet
+Test an image or video showing a rider without a helmet.
+The model identifies the rider without helmet according to the trained class.
+UTS-02
+Helmet Detection
+UT-02C
+Rider with 'Nutshell' helmet
+Test an image or video showing a rider wearing the helmet type identified in the manuscript as a 'Nutshell' helmet.
+The model identifies the sample according to the corresponding trained class.
+UTS-03
+License Plate Recognition
+UT-03A
+Clear plate image
+Process a clear motorcycle license plate image using the configured OCR function.
+The OCR process returns the plate characters that can be read from the input image.
+UTS-03
+License Plate Recognition
+UT-03B
+Unclear plate image
+Process a blurred, obstructed, or unreadable plate image.
+The system handles the unclear input without recording an unsupported plate value as a confirmed reading.
+UTS-04
+Evidence Capturing
+UT-04A
+Violation image capture
+Check whether an image is captured when the configured violation condition is detected.
+The captured evidence image is produced and made available for storage.
+UTS-05
+Database Operations
+UT-05A
+Violation record storage
+Check whether a test violation record and its available details can be saved to the MySQL database.
+The record is stored and can be retrieved from the database.
+UTS-05
+Database Operations
+UT-05B
+Timestamp and plate data
+Check whether available timestamp and plate-string information are associated with the appropriate record.
+The available timestamp and plate information are stored with the corresponding record.
+UTS-06
+Dashboard and Violation Logs
+UT-06A
+Display violation log
+Check whether stored violation information is displayed in the web-based dashboard.
+The dashboard displays the available violation log information.
+UTS-06
+Dashboard and Violation Logs
+UT-06B
+Display real-time alert
+Check whether the dashboard presents an alert when the configured detection event occurs.
+The corresponding alert is displayed when the event is processed by the system.
+
+4.8 Test Data
+Test data refers to the sample inputs used to check the functions of the iCapture system. The test data should represent the types of camera feeds, rider and helmet conditions, plate images, and records that the system is designed to process. The proponents should identify the source of each sample and use the same documented samples when comparing test results.
+
+Test Data ID
+Data Type
+Sample Input
+Purpose
+TD-01
+Camera feed
+Video feed from the configured detection camera
+Camera connection and live-feed checking
+TD-02
+Camera feed
+Video feed from the configured plate-capture camera
+Plate-image capture checking
+TD-03
+Helmet sample
+Rider wearing a standard helmet
+YOLOv11 helmet-classification test
+TD-04
+Helmet sample
+Rider without a helmet
+YOLOv11 helmet-classification test
+TD-05
+Helmet sample
+Rider wearing a 'Nutshell' helmet
+YOLOv11 helmet-classification test
+TD-06
+License plate image
+Clear image of a Philippine motorcycle plate
+OCR processing test
+TD-07
+License plate image
+Blurred, obstructed, or unreadable plate image
+OCR handling test
+TD-08
+Evidence sample
+Image associated with a test violation event
+Evidence capture and storage test
+TD-09
+Database sample
+Test violation record with available image, timestamp, and plate string
+Database storage and retrieval test
+TD-10
+Dashboard sample
+Stored test violation record and generated detection event
+Dashboard log and alert display test
+4.9 Integration Testing
+Integration Testing is performed to determine whether the individual hardware and software components of iCapture work together as intended. The test follows the processing sequence: video feeds are received from the dual-camera setup, the YOLOv11 model processes the rider and helmet condition, the OCR function processes the available plate image, and the system records the resulting violation information in the database. The dashboard is then checked to determine whether the stored violation log or alert is presented.
+Test Case ID
+Integration Area
+Test Procedure
+Expected Result
+IT-01
+Camera-to-processing integration
+Provide an available feed from the configured camera and check whether the processing unit receives it.
+The camera feed is available to the corresponding processing function.
+IT-02
+Detection-to-evidence integration
+Use a test video or scene containing a rider condition assigned to a violation class and check the evidence-capture process.
+The configured detection event is associated with the corresponding captured evidence, if the function is enabled.
+IT-03
+Plate image-to-OCR integration
+Provide a plate image from the plate-capture process and run the configured OCR function.
+The OCR output is produced for the supplied plate image.
+IT-04
+Violation-to-database integration
+Trigger a test violation event and check whether the corresponding record is created in MySQL.
+The detected test violation produces the appropriate database entry.
+IT-05
+Database-to-dashboard integration
+Retrieve a stored test violation record and check its presentation in the web dashboard.
+The dashboard displays the available information from the stored record.
+IT-06
+End-to-end processing
+Run the available camera, detection, plate-processing, evidence, and database functions in their intended sequence.
+The connected functions process the test event and preserve the available information through the workflow.
+
+4.10 Accuracy Optimization
+Accuracy Optimization is conducted to improve the performance of the AI components used in iCapture. Itâ€™s identifies the need to fine-tune the YOLOv11 and OCR processes to reduce false-positive detections and improve confidence scores. During this activity, the proponents review the model outputs using representative test images or videos and identify cases in which the system incorrectly classifies a rider or fails to read a license plate.
+Test Case ID
+Optimization Area
+Procedure
+Expected Output
+AO-01
+Helmet classification review
+Compare the YOLOv11 output with the known helmet condition shown in each test sample.
+Record correct classifications and classification errors for review.
+AO-02
+False-positive review
+Review cases where an object such as a hat may be mistaken for a helmet.
+Identify false-positive cases for model or detection-logic refinement.
+AO-03
+Confidence-score review
+Review the confidence scores produced for the test detections.
+Document the confidence scores and determine whether model adjustment is needed.
+AO-04
+OCR output review
+Compare the OCR output with the characters visible in each readable plate sample.
+Record correctly read characters and recognition errors.
+AO-05
+Retesting after refinement
+Repeat the relevant test samples after any model or parameter adjustment.
+Compare the new outputs with the earlier recorded outputs.
+
+4.11 System Testing
+System testing evaluates the complete iCapture system after its individual modules have been tested. It verifies whether the cameras, processing unit, AI detection, OCR, database, web-based dashboard, notification functions, and reporting functions operate together according to the system requirements. The tests should be performed using the configured hardware and software in the intended test environment.
+
+Test ID
+System Function
+Testing Procedure
+Expected Result
+Status
+ST-01
+Complete Login Process
+Log in using authorized Administrator and LTO test accounts.
+Each authorized account accesses the permitted dashboard or functions.
+Pass 
+ST-02
+Live Camera Monitoring
+Open the monitoring page and access the configured camera feeds.
+The available live camera feed or feeds are displayed.
+Pass
+ST-03
+Helmet Violation Monitoring
+Present or play test samples representing standard helmet, no helmet, and improper helmet categories.
+The system displays the corresponding configured helmet classifications.
+Pass
+ST-04
+Violation Recording
+Trigger a test violation detection.
+The violation information is recorded in the database with the available details.
+Pass
+ST-05
+Evidence Management
+Open the evidence associated with a recorded test violation.
+Authorized users can view the stored rider and related evidence images when available.
+Pass
+ST-06
+License Plate Identification
+Process the captured plate image through the configured OCR function.
+Recognized plate text is displayed and associated with the corresponding record when available.
+Pass
+ST-07
+Notification System
+Trigger a test notification using configured SMS or email settings.
+The notification is sent to the configured test recipient when the service is available.
+Pass 
+ST-08
+Dashboard Monitoring
+Access the Administrator and LTO dashboard views.
+Relevant monitoring information and authorized records are displayed.
+Pass
+ST-09
+Report Generation
+Generate a report using saved test violation records.
+The system produces a report containing the available test records.
+Pass
+ST-10
+System Reliability
+Operate the integrated system for the planned test period and observe errors or interruptions.
+The system performs the tested operations without critical errors that prevent its intended functions.
+Pass 
+
+4.12 ISO/IEC 25010 Software Quality Evaluation
+The quality of the iCapture system is evaluated using the ISO/IEC 25010 quality characteristics identified in the project. The evaluation considers the system's functional suitability, performance efficiency, compatibility, usability, reliability, security, and maintainability. Respondents should rate only the characteristics they are able to assess based on their interaction with the system.
+Quality Characteristic
+Description for iCapture Evaluation
+Functional Suitability
+The extent to which iCapture provides the functions needed for camera monitoring, helmet classification, violation recording, evidence viewing, plate recognition, notifications, and reporting.
+Performance Efficiency
+The system's response time and use of processing resources while handling camera feeds, AI detection, OCR, database operations, and dashboard requests.
+Compatibility
+The ability of the system components to operate together in the configured hardware, software, camera, browser, and network environment.
+Usability
+The ease with which authorized users can understand and operate the login, dashboard, violation records, evidence, and reporting functions.
+Reliability
+The ability of the system to perform its intended functions consistently under the conditions used during testing.
+Security
+The system's ability to restrict access to authorized accounts and protect violation records, evidence, and account information.
+Maintainability
+The ease with which the system can be checked, corrected, updated, and maintained when defects or configuration issues are identified.
+
+ 4.13 User Acceptance Testing (UAT)
+User Acceptance Testing determines whether the developed iCapture system meets the needs and expectations of its intended users. The testing involves the Administrator, LTO personnel.
+
+
+Rating Scale:
+5-Excellent   4- Very Good   3- Good    2- Fair    1- Poor
+Test ID
+User Role
+Testing Criteria
+Testing Procedure
+Expected Result
+Rating
+UAT-01
+Administrator / LTO
+Login and Dashboard Access
+Open iCapture. Enter your assigned Administrator or LTO username and password, then select Login.
+Your account opens the dashboard for your assigned role.
+
+UAT-02
+Administrator
+System Monitoring
+Review dashboard information and system activities.
+The displayed information matches the test session records.
+
+UAT-03
+Administrator
+Offline Camera Status
+Disconnect the test camera and open the dashboard.
+The assigned camera is labeled Offline.
+
+UAT-04
+Administrator
+Helmet Violation Alert
+Play the no-helmet test clip and open its alert.
+The alert shows the test plate, camera location and event time.
+
+UAT-05
+Administrator
+Helmeted Rider Check
+Play the helmeted-rider clip. Check the violation log after processing.
+The log contains no helmet violation for that rider and time.
+
+UAT-06
+LTO
+Violation Monitoring
+View recorded helmet violations.
+The recorded helmet violations are accessible.
+
+UAT-07
+LTO
+Plate Search
+Search for a test plate that appears in two sample incidents.
+Both incidents appear. Every result matches the test plate.
+
+UAT-08
+LTO
+Evidence Review
+Open a captured image from a violation record.
+The image opens and corresponds to the selected violation.
+
+UAT-09
+LTO
+Unreadable Plate
+Open the incident recorded with an unreadable plate.
+The plate field reads â€œNot detected.â€
+
+UAT-10
+LTO
+Review Status
+Mark a pending test incident as under review. Close and reopen it.
+The incident still shows the under-review status.
+
+UAT-11
+LTO
+Citation Recording
+Issue a mock citation for a confirmed test incident. Filter by Citation Issued.
+The cited incident appears in the filtered list.
+
+UAT-12
+LTO
+False Positive Review
+Mark the deliberately incorrect test alert as a false positive. Reopen it.
+The saved decision identifies the alert as a false positive.
+
+UAT-13
+Administrator
+Evidence Preservation
+Preserve a test image due to expire. Run the test cleanup and reopen the incident.
+The preserved image still opens after cleanup.
+
+UAT-14
+LTO
+Report Management
+Generate a violation report for the test period and review it.
+The report shows the expected records and totals for the selected period.
+
+UAT-15
+LTO
+Report Export
+Export a report for the selected test dates. Open the exported file.
+The dates and violation totals match the on-screen report.
+
+
+3.1 Statistical Treatment of Data
+The following statistical tools were utilized in this project. The weighted mean for each evaluation statement.
+The formula for weighted mean:
+
+Where:
+WM = weighted mean
+Î£ = summation of all weighted responses
+f = frequency of respondents selecting a particular rating
+x = numerical rating or weight (1, 2, 3, 4, or 5)
+N = total number of respondents
+The weighted mean was used to evaluate the system's quality characteristics based on the respondents' ratings. 
+4.14 Rating Scale
+Use the following five-point agreement scale for the evaluation form. Respondents 
+should select one rating for each statement.
+Rating
+Scale
+Interpretation
+5
+4.50â€“5.00
+Very Strongly Agree
+4
+3.50â€“4.49
+Strongly Agree
+3
+2.50â€“3.49
+Agree
+2
+1.50â€“2.49
+Disagree
+1
+1.00â€“1.49
+Strongly Disagree
+
+For each quality characteristic, compute the mean of the valid responses using the scoring procedure adopted by the researchers. Present the actual number of respondents, computed mean, and interpretation in the results chapter. Do not fill in ratings or evaluation results before the respondents complete the form.
+
+
+
+CHAPTER V
+RESULTS, CONCLUSIONS, AND RECOMMENDATIONS
+This chapter summarizes the study's results and evaluates the degree to which the goals of the study have been achieved, and provides the conclusion and suggestions.
+Conclusions
+Based on the development and evaluation of the iCapture Smart Monitoring System, the following conclusions are presented:
+The iCapture Smart Monitoring System was developed to monitor motorcycle helmet violations in the Municipality of Odiongan, Romblon.
+With camera monitoring, technologies of computer vision and artificial intelligence can be combined to identify motorcycle riders who are not wearing helmets or who are wearing them incorrectly.
+
+The system provides a central platform to assist authorized personnel in organizing information like violation records, captured evidence, user accounts and activity monitoring.
+
+License plate recognition will be added to help identify motorcycles linked to offenses on record.
+The ISO/IEC 25010 evaluation provides a systematic framework for evaluating the quality of the developed system based on the respondent feedback and evaluation outcomes.
+On the whole, the project demonstrates the potential of integrating artificial intelligence, computer vision, and web-based technologies into a smart monitoring system that can assist the Land Transportation Office in managing motorcycle helmet violation records.
+5.3 Recommendations
+Based on the development and evaluation of the iCapture Smart Monitoring System, the following recommendations are proposed:
+Improve Detection Accuracy. Future developers should expand and improve the training dataset to enhance the detection of standard helmets, riders without helmets, and improperly worn helmets under different conditions.
+Enhance Camera Quality and Positioning. The camera setup should be optimized to provide clearer images and improve the system's ability to capture motorcycle riders and license plates.
+Improve License Plate Recognition. Further enhancements to the OCR component should be implemented to improve license plate recognition, particularly in situations involving poor lighting, motion blur, and unclear images.
+Strengthen Notification Services. The systemâ€™s notification and alerts features should be enhanced to provide timely and reliable updates to administrators and LTO personnel regarding newly detected violations, recorded incidents, and important system.
+Enhance Security and Data Protection. Additional security measures should be implemented to protect user accounts, personal information, violation records, and other sensitive system data.
+Conduct Further System Testing. Future researchers should conduct additional testing under different weather conditions, lighting environments, camera angles, and traffic situations to assess the system's reliability and detection capabilities.
+Expand Reporting and Analytics. Future versions of the system may include more advanced reporting tools and analytical features to help authorized personnel monitor violation trends and generate statistical reports.
+Consider Future Integration. Future developers may explore integration with relevant LTO databases and other authorized government systems to improve data management and coordination.
+Based on the Findings, the iCapture Smart Monitoring System serves as a technology-based solution designed to assist in monitoring motorcycle helmet violations. Further development, testing, and improvement are recommended to enhance its functionality, reliability, security, and overall effectiveness. 
+Bibliography:Â 
+ Albert, A., Lotan, T., & Musicant, O. (2021). The role of technology in traffic law enforcement and driver compliance. Sustainability, 13(21), 11966. https://doi.org/10.3390/su132111966
+Bambodkar, R., Rahangdale, K., Dhenge, S. V., & Gondane, N. V. (2022). Helmet detection using machine learning and automatic license plate recognition. International Journal of Advanced Research in Science, Communication and Technology, 2(2). https://doi.org/10.48175/ijarsct-5495
+Billones, R. K. (2022). Motorcycle rider helmet detection for riding safety and compliance using convolutional neural networks [Undergraduate project, MapÃºa University]. https://doi.org/10.1109/HNICEM51456.2020.9400149
+Deshpande, U. U., Michael, G. K. O., Araujo, S. D. C. S., Deshpande, V., Patil, R., Chate, R. A. A., Tandur, V. R., Goudar, S. S., Ingale, S., & Charantimath, V. (2025). Computer-vision based automatic rider helmet violation detection and vehicle identification in Indian smart city scenarios using NVIDIA TAO toolkit and YOLOv8. Frontiers in Artificial Intelligence, 8. https://doi.org/10.3389/frai.2025.1582257
+Ji, Y., Cao, Y., Cheng, X., & Zhang, Q. (2022). Research on the application of helmet detection based on YOLOv4. Journal of Computer and Communications, 10(8), 129â€“139. https://doi.org/10.4236/jcc.2022.108009
+Kavitha, A., Kanimozhi, T., Dharani, J., Kishore, S., Praveen, C., & Vignesh, K. (2023). Smart traffic violation detection system using artificial intelligence. https://doi.org/10.1109/ICPCSN58827.2023.00112
+Lin, H., Deng, J. D., Albers, D., & Siebert, F. W. (2020). Helmet use detection of tracked motorcycles using CNN-based multi-task learning. IEEE Access, 8, 162073â€“162084. https://doi.org/10.1109/ACCESS.2020.3021357
+MapÃºa University. (2023). Motorcycle helmet detection dataset PH [Dataset]. Roboflow.
+National Academies of Sciences, Engineering, and Medicine. (2024). High-visibility enforcement for traffic safety: Strategies and outcomes. National Academies Press. https://doi.org/10.17226/27751
+Philippine Star. (2025, February 2). Road crash fatalities up 35% in 2024â€”HPG. https://www.philstar.com/nation/2025/02/02/2418573/road-crash-fatalities-35-2024-hpg
+Philippine Statistics Authority. (2020). Population of Odiongan, Romblon. https://www.philatlas.com/luzon/mimaropa/romblon/odiongan.html
+Sanchana, M. A., & Eliyas, S. (2023). Automated motorcycle helmet detection using the combination of YOLO and CNN. In 2023 3rd International Conference on Advance Computing and Innovative Technologies in Engineering (ICACITE). https://doi.org/10.1109/ICACITE57410.2023.10183003
+Seva, R. R. (2017). Modeling motorcycle accident severity in the Philippines using helmet use, riding experience, and driving behaviour. International Journal for Traffic and Transport Engineering, 7(3), 337â€“347. http://dx.doi.org/10.7708/ijtte.2017.7(3).05
+Shevtekar, S., & Langhi, S. (2024). Automating helmet usage detection: A YOLOv8-based framework. International Journal for Research in Applied Science & Engineering Technology. https://doi.org/10.22214/ijraset.2024.61533
+Sobale, S., Chakole, S., Bhalerao, S., & Shejole, P. (2024). Helmet detection based vehicle using deep learning. AIP Conference Proceedings, 3217(1). https://doi.org/10.1063/5.0222808
+Tomas, J. P. Q., & Doma, B. (2023). Motorcycle helmet detection and usage classification in the Philippines using YOLOv5 algorithm. In Proceedings of the ACM International Conference on Computing and Information Science (ICIS). https://doi.org/10.1145/3581792.3581796
+Vicmudo, D. A. (2024). Implementation of the no-helmet, no-travel policy. AIDE Interdisciplinary Research Journal, 9(1), 139â€“151. https://doi.org/10.56648/aide-irj.v9i1.144
+Waris, T., Asif, M., Ahmad, M. B., et al. (2022). CNN-based automatic helmet violation detection of motorcyclists for an intelligent transportation system. Mathematical Problems in Engineering, 2022. https://doi.org/10.1155/2022/8246776
+APPENDICES
+Appendix A â€“ Plagiarism Result 
+
+
+
+
+Appendix B â€“ Grammarian Certificate
+
+
+
+
+
+
+Appendix C â€“ Accomplished Testing Forms 
+
+
+Appendix D â€“ Userâ€™s Manual 
+
+This manual guides administrators and Land Transportation Office (LTO) personnel in using iCapture at the Odiongan Branch. It explains how to sign in, monitor system activity, review recorded helmet violations and their supporting images, and generate violation reports. Each task includes step-by-step instructions and the expected result.
+
+
+1. Sign in
+Open the iCapture address provided by the administrator. Enter your assigned account credentials and open the dashboard. Check that the available functions match your role. If a required function is unavailable, ask the administrator to confirm your assignment.
+2. Check the camera feed
+Open the monitoring view and select the camera assigned to the session. Confirm that the image updates as the sample motorcycle moves. If the feed freezes, record the camera name and time, then ask the administrator to check its connection.
+3. Review a suspected violation
+Open the violation records and select the entry that matches the camera and detection time. Open its evidence image. Check that the motorcycle in the image corresponds to the record and compare the visible helmet condition with the recorded classification. If plate recognition is available in the build, compare the displayed characters with the readable plate.
+4. Generate and check a report
+Open the reporting function available to your role. Select the relevant test records or reporting period, then generate the report. Compare the listed incidents with the records reviewed during the session.
+
+5. Finish the session
+Complete the ratings for the tasks you observed. Mark unobserved tasks N/O. Record any difficulty retrieving a record or opening an image, then sign out.
+
+Appendix E - Program Listing (Single-spaced) â€“ must include a summary listing of all programs and their description
+
+Appendix F â€“ Curriculum Vitae 
+
+Tyron D. BodaÃ±o
+Education
+Bachelor of Science in Information TechnologyCollege of Computing, Multimedia Arts and Digital InnovationRomblon State University
+Capstone project
+iCapture: A Smart Monitoring System for No Contact Apprehension for Land Transportation Office Odiongan Branch
+Project team member â€¢ November 2026
+Individual contribution
+He developed the Dashboard, Cameras, and Violations pages for iCapture. The Dashboard displays camera feeds, connection status, and detection alerts. The Cameras page allows administrators to register and manage IP cameras. The Violations page allows them to review helmet violation records, including the date and time, the camera that captured each incident, and the plate number when detected.
+Contact
+Mobile Number â€“ 09079409809
+Email â€“ dalisaytyron@gmail.com
+John Philip F. Francisco
+Education
+Bachelor of Science in Information TechnologyCollege of Computing, Multimedia Arts and Digital InnovationRomblon State University
+Capstone project
+iCapture: A Smart Monitoring System for No Contact Apprehension for Land Transportation Office Odiongan Branch
+Project team member â€¢ November 2026
+Individual contribution
+He trained iCaptureâ€™s AI model to detect motorcycle helmet violations in camera footage. He also helped write and revise the capstone manuscript.
+Contact
+Mobile Number - 09637015009
+Email - johnphilipfrancisco@gmail.com
+
+
+
+
+Randlie M. Forcadas
+Education
+Bachelor of Science in Information TechnologyCollege of Computing, Multimedia Arts and Digital InnovationRomblon State University
+Capstone project
+iCapture: A Smart Monitoring System for No Contact Apprehension for Land Transportation Office Odiongan Branch
+Project team member â€¢ November 2026
+Individual contribution
+Individual Contribution â€“ Randlie Forcadas
+He set up the cameras used by iCapture to monitor motorcycle helmet use. He also developed the Reports page, which summarizes recorded violations and shows trends over time. He revised the capstone manuscript to clarify how the camera setup and reporting features work.
+Contact
+Mobile Number â€“ 09649902520
+Email -forcadasrandlie30@gmail.com
+
+
+Renz R. Reyes
+Education
+Bachelor of Science in Information TechnologyCollege of Computing, Multimedia Arts and Digital InnovationRomblon State University
+Capstone project
+iCapture: A Smart Monitoring System for No Contact Apprehension for Land Transportation Office Odiongan Branch
+Project team member â€¢ November 2026
+Individual contribution
+He developed the Settings and Storage pages for iCapture. The Settings page allows administrators to configure the site name, time zone, and notifications. The Storage page allows them to monitor available disk space and set how long the system keeps images of detected helmet violations.
+Contact
+Mobile Number - 09558530584
+Email - renzskie0405@gmail.com

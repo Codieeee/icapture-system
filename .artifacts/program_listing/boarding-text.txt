@@ -1,0 +1,4079 @@
+﻿Boarding House Finder: A Mobile Application for Safe and Verified Tenancy in Odiongan, Romblon
+
+
+
+
+
+
+
+A Capstone Project
+Presented to the Faculty of the
+College of Computing, Multimedia Arts and Digital Innovation,
+Romblon State University
+
+
+
+
+
+
+In Partial Fulfillment of the Requirements
+for the degree of Bachelor of Science in Information Technology
+
+
+
+
+
+
+By
+
+Roberto F. Cortez Jr.
+BJ Stephen F. Falculan
+Charles Lawrence L. Gregorio
+
+
+
+
+
+Daryl M. Factor
+Adviser
+
+
+
+November 2026
+APPROVAL SHEET
+
+This capstone project entitled â€œBoarding House Finder: A Mobile Application for Safe and Verified Tenancy in Odiongan, Romblonâ€, prepared and submitted by Roberto F. Cortez Jr., BJ Stephen F. Falculan, and Charles Lawrence L. Gregorio, in partial fulfillment of the requirements for the degree of Bachelor of Science in Information Technology, has been examined and is recommended for approval and acceptance.
+
+
+RECOMMENDED: 
+
+
+                                                                    Ma. Cielo A. Motin, MIS  
+         Daryl M. Factor                                        _______________________
+              Adviser                                                        Department Chair, BSIT    
+                                           
+ ______________________________________________________________
+ 
+APPROVED: Committee on Oral Examination
+
+Robert Jeffrey F. Fermanejo 
+                                                  Defense Panel Chair
+
+           Cheeryl Garcia                                                  Joey Francisco                                          
+            Panel Member                                                    Panel Member 
+_____________________________________________________________
+ACCEPTED and APPROVED in partial fulfillment of the requirements for the degree Bachelor of Science in Information Technology. 
+
+
+Catherine Bhel B. Aguila, DIT
+Dean, College of Computing, Multimedia Arts and Digital Innovation 
+
+ABSTRACT
+Students who move to Odiongan, Romblon to study at Romblon State University (RSU) often find boarding houses through word of mouth, separate inquiries, and informal online posts, which makes it difficult to compare rental prices, amenities, availability, and locations. This study developed Boarding House Finder, an Android application with a web administration workspace for boarding-house discovery and tenancy coordination in Odiongan, Romblon. Guests and Tenants can search listings by budget, amenities, availability, and distance from RSU, view property locations on Google Maps, save listings, consult an in-app housing assistant, and open previously viewed public listings offline. Tenants can message Property Hosts, schedule visits, submit rental applications, accept rental offers, view tenancy and rent records, order drinking water from approved Service Providers, and submit maintenance requests. Property Hosts manage properties, rooms, bed spaces, tenant assignments, payment receipts, and move-out settlements, and submit business permits using on-device Optical Character Recognition (OCR) for administrator review. Service Providers manage drinking-water products and orders, while Administrators review role applications, listings, permits, providers, and reports through the web workspace. The system was built with Flutter, Dart, Firebase, and Laravel/Filament following the Agile model, and was evaluated through unit, system, offline-device, and user acceptance testing as well as a software-quality evaluation based on ISO/IEC 25010:2011 with 26 respondents (17 students, 5 boarding house owners, 3 other exhibit visitors, and 1 IT professional), of whom 13 explored the application themselves and 13 viewed a demonstration. Respondents rated the system 4.56 in Functional Suitability, 4.60 in Reliability, 4.51 in Usability, 4.52 in Performance Efficiency, and 4.57 in Trust and Information Credibility, yielding an overall weighted mean of 4.55 (Excellent). 
+Keywords: boarding house, mobile application, Flutter, Firebase, OCR, tenancy coordination, ISO/IEC 25010
+ACKNOWLEDGEMENT
+The researchers sincerely thank their capstone project adviser, Mr. Daryl M. Factor, for his patient guidance, constructive critiques, and technical advice throughout the development and revision of this study. They also express their gratitude to the defense panel chair and Department Chair, Ma. Cielo A. Motin, MIS, panel member Mr. Robert Jeffrey F. Fermanejo, and the Dean of the College of Computing, Multimedia Arts and Digital Innovation, Dr. Catherine Bhel B. Aguila, DIT, for their valuable recommendations that strengthened both the software and the manuscript.
+The researchers likewise thank the students, tenants, boarding-house owners, and service providers in Odiongan, Romblon who participated in the interviews, system testing, and software-quality evaluation, as well as their families and friends for their encouragement and support throughout the completion of this project.
+TABLE OF CONTENTS
+Approval Sheetii
+Abstractiii
+Acknowledgementv
+Table of Contentsv
+List of Tablesix
+List of Figuresxi
+CHAPTER 1. INTRODUCTION1
+Project Context1
+Purpose and Description of the Study3
+Objectives of the Study5
+Significance of the Study6
+Scope and Limitations8
+Definition of Terms12
+CHAPTER 2. REVIEW OF RELATED LITERATURE15
+Student Housing: Social, Economic, and Safety Dimensions15
+Trust, Information Asymmetry, and Platform Design16
+Technology Acceptance Model (TAM)17
+OCR and Mobile Document Capture19
+Geolocation and Proximity-Based Discovery20
+Review of Related Studies22
+Synthesis of Literature and Studies25
+CHAPTER 3. TECHNICAL BACKGROUND31
+Technical Overview31
+Technical Specifications32
+Physical Layout and Network Design35
+Security and Data Privacy37
+Installation Instructions38
+CHAPTER 4. METHODOLOGY40
+Software Development Model40
+Application of the Agile Model43
+Planning and Requirement Gathering Phase45
+Fishbone Diagram45
+Existing Pre-printed Forms and Sample Reports46
+Project Schedule (Gantt Chart)48
+Analysis Phase50
+Context Diagram50
+Level 0 Data Flow Diagram52
+Use Case Diagram53
+Design Phase59
+Entity-Relationship Diagram (Cloud Firestore Collections)59
+Collection and Storage Summary61
+Data Dictionary65
+System Interfaces81
+Implementation Phase85
+Capstone Module Listing89
+Testing Forms91
+Software Quality Evaluation (ISO/IEC 25010)94
+CHAPTER 5. RESULTS, CONCLUSIONS, AND RECOMMENDATIONS100
+A. Results100
+1. System Development100
+2. Testing and Offline-Device Evaluation Results101
+3. ISO/IEC 25010:2011 Software-Quality Evaluation Results101
+B. Conclusion110
+C. Recommendations112
+REFERENCES115
+APPENDICES119
+Appendix A â€“ Plagiarism Result120
+Appendix B â€“ Grammarian Certificate127
+Appendix C â€“ User Manual128
+Appendix D â€“ Program Listing147
+Appendix E â€“ Curriculum Vitae152
+
+
+LIST OF TABLES
+Table 2.1. Comparison of Related Systems30
+Table 3.1. Hardware Specifications32
+Table 3.2. Software Specifications33
+Table 4.1. Sprint Record43
+Table 4.2. Comparison of Record Types and Application Functions48
+Table 4.3. Status Values60
+Table 4.4. Collection and Storage Summary61
+Table 4.5. Data Dictionary65
+Table 4.6. Composition of Modules / Breakdown of Application89
+Table 4.7. Unit Testing Form91
+Table 4.8. System Testing Form94
+Table 4.9. User Acceptance Testing Form96
+Table 4.10. Respondent Groups and Selection Criteria98
+Table 4.11. Rating Scale and Verbal Interpretation99
+Table 5.1. Evaluation Results for Functional Suitability102
+Table 5.2. Evaluation Results for Reliability103
+Table 5.3. Evaluation Results for Usability104
+Table 5.4. Evaluation Results for Performance Efficiency105
+Table 5.5. Evaluation Results for Trust and Information Credibility105
+Table 5.6. Evaluation Results for Overall Satisfaction                                     106
+
+
+
+Table 5.7. Summary of Software-Quality                                                            108
+Characteristics and Trust Dimension
+Table 5.8. Summary of Specific Objectives, Results, and                                 109
+Supporting Evidence
+LIST OF FIGURES
+Figure 3.1. Physical Layout35
+Figure 3.2. Network Design36
+Figure 4.1. Agile Model41
+Figure 4.2. Fishbone Diagram45
+Figure 4.3. Planned and Actual Project Activities, December 2025â€“November 202649
+Figure 4.4. Context Diagram50
+Figure 4.5. Level 0 Data Flow Diagram52
+Figure 4.6. Use Case Diagram53
+Figure 4.7. Entity-Relationship Diagram of Cloud Firestore Collections59
+Figure 4.8. Login and Sign Up82
+Figure 4.9. Explore Filters and Map View83
+Figure 4.10. Listing Details84
+Figure 4.11. Offline Listing and Room View85
+CHAPTER 1
+INTRODUCTION
+Project Context
+When it comes to housing people who move to pursue higher education, boarding houses are crucial. People's decisions when selecting a place to stay are influenced by their location, rental price, available amenities, living conditions, and management. Research on student housing has looked at housing conditions and the significance of proper residential management (Nobis, 2022; Valderama & Villanueva, 2013). These studies highlight how important it is to give people looking for a place to stay appropriate lodging and trustworthy housing information.
+Concerns about facilities, residential management, and sanitation highlight how crucial it is to have easily accessible and trustworthy information when choosing a boarding house. While Valderama and Villanueva (2013) investigated boarding houses close to a state university in the Northern Philippines, Nobis (2022) looked at boarding houses connected to the University of Eastern Philippines, Laoang Campus. The boarding-house situation in Odiongan, Romblon, must be taken into account when addressing the housing concerns of those looking for lodging in the area, even though these studies offer helpful insights into housing conditions. 
+Tenants looking for boarding-house accommodations and property hosts offering rental spaces in Odiongan, Romblon, find it difficult to locate and communicate with each other. Ten tenants from Romblon State University's (RSU) Main Campus were interviewed, and the difficulty of locating reputable boarding houses that offer decent accommodations was brought up. The interviews also showed that when looking for acceptable accommodations, tenants frequently rely on word-of-mouth referrals from friends and family. In a similar vein, interviews with three Odiongan property hosts revealed that they had trouble finding potential tenants because Facebook was the only platform they used to advertise available accommodations. When interacting with interested parties, the property hosts also mentioned depending on word-of-mouth communication, which can be problematic when they have personal errands or other obligations. These results emphasize the need for a more structured and user-friendly platform where tenants can research boarding-house details and property owners can advertise available accommodations and interact with potential tenants more easily. 
+The researchers created Boarding House Finder, an Android application with a web administration workspace, to address these issues and facilitate tenancy coordination and boarding-house discovery in Odiongan, Romblon. For visitors, tenants, property hosts, service providers, and administrators, the application offers role-specific features. Location-based property browsing, OCR-assisted business permit processing, inquiry messaging, tenancy records, rental coordination, drinking water orders, and maintenance requests are some of its features. With the help of these features, the application unifies lodging-related activities and property data on a single platform. 
+Boarding House Finder facilitates communication between Tenants and Property Hosts and increases the accessibility of housing information in Odiongan, Romblon. In addition to property search and map discovery, the platform provides tools for managing accommodation records, tenancy ledgers, and selected housing-related services within a single environment.
+The project supports more organized access to housing information and accommodation coordination within Odiongan in line with Sustainable Development Goal 11 on sustainable cities and communities. The study developed and evaluated an integrated platform that connects property discovery, reviewed housing information, and tenancy-related activities, and assessed its software quality and user acceptance using the ISO/IEC 25010:2011 quality model.
+
+Purpose and Description of the Study
+This study developed and evaluated Boarding House Finder, an Android mobile application supported by a web administration workspace, to streamline how boarding houses are discovered and how tenancy arrangements are coordinated in Odiongan, Romblon. The application addresses two related challenges identified in local interviews: Tenants often struggle to locate suitable and trustworthy accommodations, while Property Hosts face difficulties promoting vacant spaces and managing inquiries alongside their daily obligations. By providing a structured platform, the system enables users to compare property details, browse available listings, and coordinate rental and tenancy activities in one place
+Boarding House Finder offers role-based functionality, with each type of user given access to a distinct set of features. Guests can browse publicly accessible boarding-house listings and review basic property details. Registered tenants gain broader capabilities: they can filter accommodations by budget, amenities, availability, and proximity to Romblon State University (RSU), view property locations on Google Maps, bookmark listings of interest, and consult the housing assistant for questions about available options. In addition, the application enables tenants to contact property hosts directly, arrange property visits, submit rental applications, and retrieve their tenancy-related records.
+For property hosts, the application includes tools for administering properties, rooms, and individual bed spaces, as well as for submitting business permits, which undergo Optical Character Recognition (OCR)-assisted processing before administrative review. Hosts can answer tenant inquiries, oversee visit schedules and rental applications, extend rental offers, assign tenants to units, and keep track of rent payments, deposits, and move-out settlements. Together, these features help hosts keep accommodation information well organized and streamline the coordination of rental activities.
+The application additionally supports a number of housing-related services. Tenants can order drinking water from approved service providers and send maintenance requests to their respective property hosts. Service providers, for their part, can administer their business profiles, drinking-water products, availability, delivery coverage, and incoming orders. On the administrative side, the web workspace enables administrators to examine role applications, property listings, business permits, service provider accounts, and reported content.
+The study evaluated the applicationâ€™s software quality using four characteristics of the ISO/IEC 25010:2011 quality model (ISO/IEC, 2011), namely functional suitability, reliability, usability, and performance efficiency, together with a study-defined dimension, trust and information credibility, and an overall satisfaction measure. 
+Objectives of the Study
+General Objective
+This study aimed to develop and evaluate Boarding House Finder, an Android application with a web administration workspace designed to facilitate boarding-house discovery and tenancy coordination in Odiongan, Romblon, by providing location-based property search, accommodation information management, rental and tenancy coordination, and housing-related services for tenants, Property Hosts, Service Providers, and administrators.
+Specific Objectives
+1. Develop an Android application that allows guests and tenants to search for boarding houses based on budget, amenities, availability, and distance from Romblon State University (RSU), view property locations on a map, save listings, interact with the housing assistant, and access previously viewed listings offline.
+2. Provide features for inquiry messaging, visit scheduling, rental applications, property host offers, and tenancy record management, including rent, deposit, and move-out settlement records.
+3. Enable property hosts to manage properties, rooms, and bed spaces, and submit business permits through Optical Character Recognition (OCR)-assisted processing for administrative review.
+4. Allow tenants to order drinking water from approved service providers and submit maintenance requests to their respective property hosts.
+5. Develop a web-based administration workspace that enables administrators to review role applications, property listings, business permits, service provider accounts, and reports.
+6. Evaluate the developed application based on four ISO/IEC 25010:2011 software quality characteristics (functional suitability, reliability, usability, and performance efficiency), together with a study-defined dimension of trust and information credibility and overall user satisfaction.
+Significance of the Study
+This study applies mobile and web technologies to support boarding house discovery and tenancy coordination in Odiongan, Romblon. Boarding House Finder integrates property information, location-based browsing, communication, rental coordination, tenancy records, and selected housing related services within a single application. Its significance lies in providing an organized platform that supports the accommodation-related activities of tenants, property hosts, service providers, and administrators. It may also serve as a reference for future researchers interested in developing similar housing information systems.
+Contribution to Specific Beneficiaries
+Tenants: The application provides tenants with access to boarding-house listings and property information, including locations, rental prices, amenities, and availability. It allows them to compare accommodation options, communicate with property hosts, schedule visits, submit rental applications, and access tenancy-related information. Tenants can also use the housing assistant, view previously accessed listings offline, order drinking water, and submit maintenance requests. These features are intended to support their search for suitable accommodation and coordination with property hosts.
+Property Hosts: The application provides property hosts with tools for managing their properties, rooms, and bed spaces, as well as promoting available accommodations to prospective tenants. They can submit business permits for administrative review, respond to inquiries, coordinate property visits and rental applications, manage tenant assignments, and maintain records of rent, deposits, and move-out settlements. These functions help organize property information and accommodation management activities.
+Service Providers: Approved service providers can manage their business profiles, publish drinking-water products, specify availability and delivery coverage, and manage incoming orders through the application. These features provide an additional channel for presenting their services and coordinating orders with tenants.
+Administrators: The web administration workspace provides administrators with tools for reviewing role applications, property listings, business permits, service provider accounts, and reported content. These functions support the monitoring and management of information submitted to the platform.
+Future Researchers: This study may serve as a reference for future research involving mobile application development, housing information systems, tenancy coordination, OCR-assisted document processing, location-based services, and integrated accommodation management. Future researchers may use the project as a basis for examining additional service categories, expanding geographical coverage, and improving the application's functionality and software quality through further evaluation.
+Institutional Stakeholders: Universities and local stakeholders can benefit from the organized presentation of boarding-house information within Odiongan, Romblon, which provides an accessible reference for student accommodation inquiries.
+Scope and Limitations
+This study covers the development and evaluation of Boarding House Finder, an Android mobile application with a web-based administration workspace designed to support housing discovery and tenancy coordination in Odiongan, Romblon. The application provides different functionalities according to the user's role, as described below.
+
+1. Guest: Guests can browse publicly available boarding-house listings and service information without creating an account. However, functions that require authentication, such as messaging, submitting requests, and managing tenancy-related information, are accessible only to registered users with the appropriate permissions.
+2. Tenant: Registered tenants can search for boarding-house accommodations based on budget, amenities, availability, and distance from Romblon State University (RSU). They can view property details and locations on a map, save listings, provide feedback, and use the housing assistant to ask questions about available accommodations. The application also allows tenants to communicate with property hosts, schedule property visits, submit rental applications, review rental offers, and accept offers. Once a tenancy is established, tenants can access relevant tenancy records, including rent and deposit information, submit move-out requests, and review settlement records. They can also order drinking water from approved service providers and submit maintenance requests to their respective property hosts. Previously viewed public listing details and downloaded photographs can remain accessible offline.
+3. Property Host: Property hosts can manage their boarding-house properties, rooms, and bed spaces through the application. They can submit business-permit images for Optical Character Recognition (OCR)-assisted text extraction and subsequent administrative review. They can also respond to tenant inquiries, coordinate property visits, process rental applications, make rental offers, assign tenants, and manage room occupancy. In addition, they can maintain tenancy records, including rent payments, deposits, and move-out settlements.
+4. Service Providers: Approved service providers can manage their business profiles, publish drinking-water products, specify product availability and delivery coverage, and manage incoming orders from tenants. The current implementation focuses on drinking-water ordering, while other service categories are not available as active ordering functions.
+5. Administrators: Administrators can access the web-based administration workspace to review role applications, property listings, submitted business permits, service provider accounts, and reported content. They can also monitor relevant platform records and manage submitted information through the available administrative functions.
+Despite these functionalities, the application has several limitations. First, its geographical coverage is limited to Odiongan, Romblon, and the accuracy of property information depends on the details submitted and maintained by property hosts. Although the system provides administrative review and permit-status indicators, these functions do not guarantee the authenticity, safety, quality, or regulatory compliance of listed boarding houses. OCR-assisted processing only helps extract text from uploaded permit images, and its results may be inaccurate or incomplete depending on the quality and readability of the submitted documents. Administrative permit review does not replace official inspection or approval by the appropriate government authority.
+Second, the housing assistant uses Google Gemini through Firebase AI Logic and relies on listing information supplied as context when generating responses. It may provide incomplete or incorrect answers; therefore, users should verify important accommodation details directly with the concerned property host. Its responses should not be considered an official source of property verification.
+Third, the application collects personal information, including names, birth dates, addresses, contact numbers, and submitted permit images, solely for account management, accommodation coordination, and administrative review. Personal information is handled in accordance with Republic Act No. 10173, the Data Privacy Act of 2012 (Republic Act No. 10173, 2012).
+The integration with Google Gemini through Firebase AI Logic also involves the processing of listing information by the external service, subject to its applicable data-handling practices.
+Fourth, several application functions require an active internet connection. These include checking current listing availability, sending messages, submitting requests, processing orders, synchronizing records, accessing map services, and generating housing assistant responses. Offline access is limited to previously retained public listing details and downloaded photographs. Consequently, information accessed offline may not reflect the latest changes to property listings or availability.
+Fifth, the application's location-based discovery uses Romblon State University as its reference point for calculating property distance. Its directions feature provides a route preview rather than a complete in-app road navigation system; users may open Google Maps to obtain walking directions. Furthermore, the application does not directly process payments or refunds. Financial transactions are handled outside the application, while the system only records payment and settlement information for tenancy coordination.
+Lastly, the available service-ordering function is limited to drinking-water orders from approved service providers, while maintenance requests are directed to the respective property hosts. Other potential service categories are not included as active functions in the current implementation. The findings of the software evaluation are also limited to the application version, testing environment, participants, and procedures documented in the study and should not automatically be generalized to other locations or user populations.
+Definition of Terms
+The following terms are defined conceptually and operationally according to their use in the Boarding House Finder application.
+Bed Space: Refers to an individual sleeping space within a shared room that can be rented separately by a tenant.
+Cloud Firestore: Refers to the cloud-hosted database service used by Boarding House Finder to store and manage application data, including user accounts, property listings, and tenancy records.
+Deck: Refers to an individual upper or lower sleeping space in a double-deck bed that may be offered for rent separately.
+Guest: Refers to a user who can browse publicly available boarding-house listings and service information without logging in to the application.
+Housing Assistant: Refers to the in-app conversational feature that uses Google Gemini through Firebase AI Logic to respond to users' questions using available boarding-house listing information as context.
+ISO/IEC 25010: Refers to the international software product quality model used as the basis for evaluating Boarding House Finder in terms of functional suitability, reliability, usability, and performance efficiency. 
+OCR (Optical Character Recognition): Refers to the technology used by the application to extract readable text from uploaded business-permit images to assist with document processing and administrative review.
+Permit Review: Refers to the administrative process of examining submitted business-permit images and their extracted details within the application.
+Property Host: Refers to an approved boarding-house owner or manager who uses the application to manage properties, rooms, bed spaces, and tenancy-related activities.
+Service Provider: Refers to an approved business account that offers drinking-water products and manages related orders through the application.
+Tenancy: Refers to the application's record of a tenant's occupancy in a particular boarding-house room or bed space, including relevant rental and settlement information.
+Tenant: Refers to a registered application user who searches for, applies for, or occupies a boarding-house accommodation and uses the available tenancy-related features.
+Trust and Information Credibility: Refers to the study-defined dimension that measures how clearly and credibly the application presents boarding-house information, including permit-verification information, as perceived by respondents. It is not an ISO/IEC 25010:2011 characteristic and does not measure technical security.
+CHAPTER 2
+REVIEW OF RELATED LITERATURE
+This chapter reviews related literature and studies on student housing, information asymmetry and platform trust, the Technology Acceptance Model (TAM), mobile document capture with Optical Character Recognition (OCR), and geolocation-based discovery. It also examines related housing systems and synthesizes the research gap addressed by Boarding House Finder.
+Student Housing: Social, Economic, and Safety Dimensions
+Student housing plays an important role in supporting students' academic activities, personal well-being, and daily living conditions (Brilliantes et al., 2012). Students who move away from their hometowns to pursue higher education must consider several factors when selecting accommodation, including affordability, accessibility, facilities, and the condition of the living environment. Suitable housing provides students with a place to stay while pursuing their education and may influence their overall residential experience.
+Beyond affordability and accessibility, the physical and social conditions of boarding houses are important considerations when selecting accommodation. Factors such as sanitation, ventilation, occupancy density, security, and the availability of basic facilities contribute to the quality of the residential environment. Malana and Javier (2020), in their study of the physical, social, and economic conditions of off-campus student residences, examined concerns associated with student accommodation and the experiences of students living away from their homes. Their work highlights the importance of considering different aspects of residential conditions when assessing student housing.
+Similarly, Batara and Orpia (2022) studied students' satisfaction with housing services and proposed a management plan for student housing in the new normal. Their study provides a basis for considering students' assessments of housing services and the importance of appropriate management practices in student accommodation. These discussions emphasize that housing considerations extend beyond the availability of a room and include the services and conditions experienced by residents.
+Access to relevant accommodation information is also important during the housing selection process. Prospective boarders need sufficient details to compare available properties according to their budget, preferred location, facilities, and other requirements. When information is obtained mainly through informal recommendations, separate inquiries, or scattered online posts, comparing accommodation options may become difficult. Therefore, accessible and organized housing information can support prospective tenants in examining available options before making accommodation decisions.
+Trust, Information Asymmetry, and Platform Design
+Information asymmetry occurs when one party in a transaction has more information than the other. In the context of boarding-house accommodations, property hosts generally have more knowledge about their properties, including their condition, facilities, availability, and supporting documents. Prospective tenants, on the other hand, may have limited access to reliable information before visiting or choosing a property. This difference in access to information can make it difficult for individuals to assess and compare available accommodations. Stiglitz (1987) discussed the role of information asymmetry in market transactions, explaining how unequal access to information can influence decision-making and market outcomes.
+Digital platforms can help address information gaps by organizing relevant information and making it more accessible to users. However, the usefulness of these platforms depends not only on the availability of information but also on its reliability and accuracy. Delgosha and Hajiheydari (2020) discussed the importance of trust and platform-related factors in digital environments. In online accommodation platforms, clear property descriptions, accessible information, and transparent platform processes can help users assess available options and make more informed decisions.
+Trust is particularly important when users make decisions about accommodations through digital platforms because they may not be able to personally inspect a property before their initial inquiry. Providing organized and understandable property information can reduce uncertainty during the selection process.
+In relation to the present study, these concepts provide the theoretical basis for organizing property information, administrative permit review, and direct host-tenant communication within a single accommodation platform.
+Technology Acceptance Model (TAM)
+The Technology Acceptance Model (TAM), introduced by Davis (1989), explains how individuals' perceptions of a technology influence their acceptance and use of a system. The model identifies two primary factors: Perceived Usefulness (PU) and Perceived Ease of Use (PEOU). Perceived Usefulness refers to the degree to which an individual believes that using a particular system will improve task performance. Perceived Ease of Use refers to the degree to which an individual believes that using the system will require minimal effort. These factors help explain users' attitudes toward technology and their willingness to adopt and use it.
+Davis (1989) established the importance of perceived usefulness and perceived ease of use in understanding technology acceptance. Venkatesh and Davis (2000) further examined the Technology Acceptance Model and expanded the understanding of factors influencing perceived usefulness and users' intentions to use technology. Their work supports the relevance of examining both the practical benefits users associate with a system and the effort required to use it.
+In the context of Boarding House Finder, perceived usefulness concerns whether the application helps users perform their accommodation-related tasks more effectively. For example, tenants may assess its usefulness based on how it supports property searching, accommodation comparison, visit arrangements, and tenancy-related activities. Property hosts may consider whether the application helps organize property information and coordinate with prospective tenants. Service providers and administrators may assess its usefulness according to the functions relevant to their respective responsibilities.
+Perceived Ease of Use concerns how easily users can understand and navigate the application's interface and perform its available functions. Clear navigation, understandable labels, consistent interface elements, and straightforward processes may help users interact with the application with less difficulty. Since Boarding House Finder serves users with different roles and levels of experience with mobile applications, ease of use is an important consideration in evaluating the system.
+The Technology Acceptance Model provides a conceptual basis for understanding usersâ€™ perceptions of usefulness and ease of use. The questionnaire used in this study is described under Software Quality Evaluation in Chapter 4; Appendix D contains the user manual rather than the evaluation questionnaire.
+OCR and Mobile Document Capture
+Optical Character Recognition (OCR) is a technology that converts text contained in images into machine-readable characters. It allows information from photographed or scanned documents to be extracted and processed digitally, reducing the need to manually read and encode all document contents. Recent developments in OCR have improved text recognition through advances in deep learning and document layout analysis (Li et al., 2025).
+The accuracy of OCR depends on the quality of the source image and the system's ability to recognize the text. Factors such as poor lighting, image blur, skewed documents, and low image resolution may affect the accuracy and completeness of text extraction. Therefore, obtaining clear and properly positioned document images is an important consideration in mobile applications that use OCR.
+Mobile document capture also involves usability and human-centered design considerations. Users may have different levels of experience in photographing, scanning, and uploading documents. Cutter and Manduchi (2017) discussed the importance of improving mobile OCR applications through document-capture processes that help users produce images suitable for text recognition. This highlights the relationship between image quality, user interaction, and the effectiveness of OCR-based processing.
+In addition, document-capture processes should be understandable and manageable for users. Clear instructions, appropriate interface guidance, and opportunities to review captured images can help reduce errors during document submission. Since OCR may produce incomplete or inaccurate results, extracted information should not automatically be treated as correct. Human review remains important when document information must be checked for accuracy and completeness.
+Overall, OCR supports the digitization of permit fields, while mobile document-capture guidance helps users submit clear images for administrative review.
+Geolocation and Proximity-Based Discovery
+Geolocation refers to the process of identifying the geographic position of a device or a specific place. In mobile applications, geolocation and mapping technologies allow users to view locations on digital maps and understand the spatial relationships between different places. These technologies are useful in applications that involve locating establishments, identifying nearby destinations, and accessing location-related information.
+Proximity-based discovery uses geographic positions to identify and compare places according to their distance from a selected reference point. This approach can help users determine which locations are nearer to a particular destination and narrow their search based on geographic preferences. Prasetyo et al. (2020) discussed the implementation of the Google Maps API with the Haversine algorithm in developing a geographic information system for boarding-house discovery. Their work demonstrates the application of mapping technologies and distance calculations in helping users identify and locate boarding houses.
+Location-based features can improve the accessibility of accommodation information by allowing prospective tenants to consider geographic factors when comparing available properties. Instead of relying only on written addresses or descriptions, users can examine the relative positions of accommodations through map-based representations. This can support more informed housing decisions, particularly when proximity to schools, workplaces, transportation facilities, and other important destinations is a consideration.
+However, the usefulness of location-based discovery depends on the accuracy and completeness of the geographic information associated with each property. Incorrect or outdated coordinates may result in misleading map locations and distance estimates. Furthermore, proximity calculations do not necessarily represent actual travel distance or road conditions. Therefore, location information should be treated as a guide for exploring available accommodations rather than as a guarantee of exact travel routes or property conditions.
+In relation to the present study, geolocation and proximity-based discovery provide a basis for organizing boarding-house listings according to their geographic locations. These concepts support the use of mapping and distance-related functions in helping prospective tenants explore accommodation options within the study area.
+Review of Related Studies
+Bustillo and Batistis (2016) â€“ Boarding House Locator and Student Monitoring System, Biliran
+Bustillo and Batistis (2016) presented a Boarding House Locator and student monitoring system in Naval, Biliran Province, Philippines. The project focused on providing a technology-based approach to locating boarding houses and supporting the monitoring and management of student accommodations. It demonstrates how an information system can be applied to organize boarding house information and support accommodation-related monitoring in a provincial setting.
+The study is relevant to Boarding House Finder because both systems apply digital tools to organize boarding-house information in a provincial setting. Boarding House Finder extends property discovery by integrating inquiry messaging, property visit scheduling, rental applications, rental offers, tenancy ledgers, OCR-assisted business-permit review, and drinking water and maintenance services.
+Pernate et al. (2025) â€“ BH Niyo App: Smart Mobile Solution for Boarding House Room Rentals
+Pernate et al. (2025) developed the BH Niyo App, a mobile application designed to support boarding-house room rentals through digital features, including room listings and booking-related functions. The study demonstrates how mobile technology can be used to organize rental information and facilitate the process of searching for boarding-house accommodations.
+The study is relevant to Boarding House Finder because both applications aim to improve access to boarding-house information through digital platforms. However, Boarding House Finder extends beyond property discovery and rental-related functions by integrating location-based property search, inquiry messaging, visit scheduling, rental coordination, and tenancy record management. It also incorporates OCR-assisted business-permit processing for administrative review and selected housing-related services. These differences highlight the broader functional scope of the present application.
+Prasetyo et al. (2020) â€“ Boarding House Finder GIS with Google Maps and the Haversine Formula
+Prasetyo et al. (2020) developed a geographic information system (GIS) for locating boarding houses using the Google Maps API and the Haversine formula to calculate distances between locations. The system demonstrates how mapping technology and distance calculations can support users in identifying nearby boarding-house accommodations and exploring their geographic locations.
+The study is relevant to Boarding House Finder because both systems use map-based location information and distance calculations to help users discover nearby accommodations. However, Boarding House Finder extends this approach by integrating additional functions, including inquiry messaging, property visit scheduling, rental applications, rental offers, tenancy record management, and OCR-assisted business-permit processing for administrative review. It also provides selected housing-related services, such as drinking-water orders and maintenance requests. These features distinguish the functional scope of the present application from the location-focused approach described in the related study.
+Purwanti and Nazelliana (2021) â€“ Android Boarding-House Search Application
+Purwanti and Nazelliana (2021) developed an Android application for searching boarding houses around Universitas Indraprasta PGRI using a JSON web service, supporting both list-based browsing and nearest-location search. Like their system, Boarding House Finder supports mobile discovery near a university campus while adding inquiry messaging, visit scheduling, rental offers, tenancy ledgers, OCR-assisted permit review, and drinking water and maintenance services.
+Titi et al. (2021)â€”Thoriq Boarding-House Management Application
+Titi et al. (2021) developed an Android boarding-house management application in Pontianak that enabled tenants to rent rooms and confirm payments while allowing administrators to manage rooms, tenants, payment verification, and reminders. Boarding House Finder combines similar post-move-in tenancy and rent management capabilities with public multi-property discovery, map filtering, OCR permit review, and localized housing services in Odiongan, Romblon.
+Synthesis of Literature and Studies
+The literature supports the importance of accessible housing information, understandable interfaces, and appropriate handling of submitted documents. Related studies demonstrate digital housing discovery and rental coordination. Boarding House Finder applies these ideas in a system that connects property information with conversations, visits, rental offers, tenancies, and selected services.
+Housing Quality and Information Gaps
+The reviewed literature emphasizes the importance of housing conditions in students' accommodation decisions. Batara and Orpia (2022) examined students' satisfaction with housing services and proposed a management plan for student housing in the new normal, while Malana and Javier (2020) explored the physical, social, and economic conditions of off-campus student residences. Together, these studies highlight the importance of considering the quality of accommodation and the experiences of students when selecting a place to live.
+Beyond the physical condition of housing, access to sufficient and reliable property information is also important. Prospective tenants need relevant details about available accommodations to compare their options and determine whether a property meets their needs and preferences. When such information is limited or scattered across different sources, the process of finding suitable boarding houses may become more difficult.
+In response to these concerns, Boarding House Finder provides a centralized platform where users can explore boarding-house listings, compare rental rates and amenities, and inspect location details within Odiongan, Romblon.
+Mobile Applications and Information Accessibility
+Information accessibility is an important consideration in housing searches because prospective tenants need sufficient details to evaluate available accommodations. The literature on information asymmetry explains that differences in access to property information can influence decisions between property hosts and prospective tenants. In rental transactions, property hosts may have more detailed knowledge about their accommodations, including their facilities, condition, rental arrangements, and availability. Prospective tenants may have limited access to these details, particularly when information is obtained through informal communication or scattered online sources.
+Mobile applications provide a platform for organizing and presenting housing information through digital listings, search functions, location details, and communication features. Related studies on boarding houses and rentals applications demonstrate how digital platforms can support accommodation discovery and rental-related activities. These systems illustrate the use of mobile and web technologies to make property information more accessible and to facilitate interactions between prospective tenants and property providers.
+Boarding House Finder applies these concepts by providing a centralized platform for browsing boarding-house listings, searching accommodations based on selected criteria, viewing property locations, and communicating with property hosts. Beyond property discovery, the application supports rental applications, visit scheduling, rental offers, tenancy records, and selected housing-related services. These integrated functions are intended to organize information and coordinate accommodation-related activities among tenants, property hosts, service providers, and administrators.
+By combining property listings, room and bed-space availability, and administrative review indicators in one interface, Boarding House Finder helps prospective tenants evaluate accommodation options before initiating a visit or rental application.
+OCR-Assisted Document Processing and Location-Based Features
+Optical Character Recognition (OCR) and geolocation support the organization and accessibility of property information in mobile applications. OCR converts text contained in document images into machine-readable fields, reducing manual encoding. Cutter and Manduchi (2017) demonstrated how document framing and image quality affect mobile OCR performance. emphasizing the importance of clear capture workflows and human review when processing uploaded documents.
+In addition to document processing, geolocation and proximity-based features help users identify and explore places according to their geographic positions. Mapping services and distance calculations can present location information in a way that supports comparison among available accommodations. Related systems, such as the boarding-house GIS developed by Prasetyo et al. (2020), demonstrate how mapping technologies and distance calculations can be applied to boarding-house discovery.
+These concepts are applied in Boarding House Finder through on-device ML Kit permit extraction for administrative review and Google Maps distance filtering relative to Romblon State University.
+Research Gap and Contribution of the Present Study
+The reviewed literature and related studies demonstrate the importance of accessible housing information, digital property discovery, location-based search, and organized rental processes. Previous systems have explored different aspects of boarding-house management, including property location, student monitoring, room listings, booking-related functions, and distance-based searches. These developments illustrate how mobile and web technologies can support accommodation discovery and rental-related activities.
+Although the reviewed systems demonstrate boarding-house location, room listings, booking functions, and selected management tasks, their documented scope does not establish an integrated workflow covering public property discovery, administrator-reviewed permit submissions, tenantâ€“host inquiries, rental offers, tenancy records, and selected housing-related services in Odiongan, Romblon. The gap addressed by this study is the coordination of these related activities within one locally focused mobile application and web administration workspace. This is a functional and contextual gap based on the systems reviewed, not a claim that no other application provides similar features.
+To address this need, the researchers developed Boarding House Finder, an Android application with a web administration workspace. Its functions include location-based property browsing, OCR-assisted business-permit processing for administrative review, inquiry messaging, property visit scheduling, rental applications, rental offers, and tenancy record management. The application also supports drinking-water orders from approved service providers and maintenance requests directed to property hosts. These integrated functions are intended to organize accommodation information and facilitate coordination among tenants, property hosts, service providers, and administrators.
+The contribution of the present study lies in integrating location-based discovery, OCR-assisted permit review, inquiry messaging, visit and rental coordination, tenancy ledgers, and housing services within a platform tailored to Odiongan, Romblon. Table 2.1 summarizes how Boarding House Finder compares with the reviewed systems.
+
+
+Table 2.1. Comparison of Related Systems
+Feature
+Bustillo & Batistis (2016)
+Prasetyo et al. (2020)
+Pernate et al. (2025)
+Purwanti & Nazelliana (2021)
+Titi et al. (2021)
+Boarding House Finder
+Locate boarding houses on a map
+Yes
+Yes
+Not stated
+Yes
+No
+Yes
+Distance-based search
+Not stated
+Yes
+Not stated
+Yes
+No
+Yes (from RSU)
+Room listings and rental requests
+Not stated
+No
+Yes
+Listings only
+Yes
+Yes
+Messaging and visit scheduling
+Not stated
+No
+Not stated
+No
+No
+Yes
+Tenant and rent records
+Student monitoring
+No
+Not stated
+No
+Yes
+Yes
+Permit review with OCR
+No
+No
+No
+No
+No
+Yes
+Housing services (water, maintenance)
+No
+No
+No
+No
+No
+Yes
+Designed for Odiongan, Romblon
+No
+No
+No
+No
+No
+Yes
+
+
+CHAPTER 3
+
+TECHNICAL BACKGROUND
+This chapter presents the technical background of Boarding House Finder, including its system architecture, hardware and software specifications, physical layout, network design, security and data privacy measures, and installation instructions.
+Technical Overview
+Boarding House Finder combines an Android mobile application with a Laravel/Filament web administration workspace and Firebase cloud services. Guests browse public listings and map locations, while authenticated tenants, property hosts, service providers, and administrators use role-specific workspaces.
+Flutter and Dart implement the Android client, with GetX managing application state and navigation. Firebase Authentication manages user identity, Cloud Firestore stores application collections, Firebase Storage holds uploaded media, and Cloud Functions executes atomic rental allocations, financial ledger updates, and scheduled tasks. Google Maps displays property coordinates, Google ML Kit performs on-device text recognition, and Firebase AI Logic connects the housing assistant to Google Gemini (Google, n.d.-b). The 
+Laravel/Filament administration workspace runs on the web server using an SQLite relational database for administrator sessions and audit logs and reads and updates Firebase records through the Kreait Firebase PHP SDK and Google. Cloud Firestore PHP client.
+Cloud Firestore organizes application data into collections and subcollections (Google, n.d.-a). Document identifiers link properties, rooms, visit requests, rental applications, and tenancies, while Firestore security rules and server transactions enforce role-based access and data consistency. Previously viewed public listings and downloaded photographs are cached on the device for offline viewing.
+Technical Specifications
+Table 3.1. Hardware Specifications
+Component
+Specification
+Purpose
+Development computer
+Intel Core i5-1155G7 processor, 8 GB RAM, 512 GB SSD, Windows 11 Home Single Language
+Building and testing the mobile app, Cloud Functions, and web administration workspace
+Test phone
+Infinix X6731, Android 14 (API 34)
+Testing the mobile application and offline listing persistence
+User phone (minimum)
+Android 7.0 (API 24) or higher with camera, GPS, and internet connection
+Running the Boarding House Finder mobile application
+Administrator computer
+Computer with an updated Chrome, Edge, or Firefox web browser
+Accessing the 
+Laravel/Filament web administration workspace
+Servers
+Firebase (Google Cloud) and Laravel web server
+Hosting authentication, database, file storage, server functions, and admin workspace
+Table 3.1 lists the hardware used to develop and test Boarding House Finder and the minimum device specifications needed to run it. The evaluated mobile build is version 1.0.22+22, which requires Android 7.0 (API 24) or higher and targets Android 16 (API 36), and was tested on an Infinix X6731 running Android 14.
+Table 3.2. Software Specifications
+Software
+Version
+Purpose
+Flutter / Dart
+Flutter 3.35.7 / Dart 3.9.2
+Building the Android mobile application
+GetX
+4.7.2
+State management, dependency injection, and navigation
+Firebase Authentication
+6.7.0
+User registration, login, and account identity
+Cloud Firestore
+6.10.0
+Cloud document database for application records
+Firebase Storage
+13.6.0
+Storing property photos, business permits, and contract files
+Cloud Functions
+Node.js 22
+Rental allocation, tenancy finance records, and scheduled tasks
+Firebase Cloud Messaging
+16.7.0
+Delivering push notifications
+Firebase App Check
+0.4.8
+Blocking requests from unauthorized application copies
+Firebase AI Logic (Gemini)
+4.0.0 (Gemini Flash)
+In-app housing assistant
+Google Maps for Flutter
+2.14.2
+Displaying property map markers and campus distance
+Google ML Kit Text Recognition
+0.15.1
+Reading business permit text on the device (OCR)
+GetStorage
+2.1.1
+Local device caching for offline listings and assistant history
+Laravel / Filament / PHP
+13.36.0 / 5.10.2 / 8.3.35
+Web administration workspace
+Admin database (SQLite)
+3.53.4
+Storing administrator sessions and audit logs
+Kreait Firebase / Firestore PHP
+8.6.0 / 2.2.0
+Server-side Firebase communication from the admin workspace
+Code editor
+Visual Studio Code / Android Studio
+Writing, building, and debugging source code
+Design tool
+Figma
+Creating UI wireframes and interface prototypes
+Version control
+Git / GitHub
+Tracking source-code history and changes
+Table 3.2 lists the software tools, frameworks, and resolved package versions used to build and run the mobile client, Firebase backend services, and Laravel/Filament web administration workspace.
+Physical Layout and Network Design
+
+Figure 3.1. Physical Layout
+
+The physical layout connects Android smartphones used by guests, tenants, property hosts, and service providers; the administrator workstation browser; and the Firebase and Laravel server infrastructure over Wi-Fi or mobile data.
+Mobile devices perform on-device ML Kit OCR and retain viewed public listings and photos in local storage for offline access, while synchronizing live records with Firebase Authentication, Cloud Firestore, Firebase Storage, and Cloud Functions when connected.
+
+Figure 3.2. Network Design
+
+
+The network design combines direct Firebase client access with trusted server operations. Local OCR and cached browsing occur on the device. The online components have distinct responsibilities:
+Authentication: Firebase Authentication manages account identity. Firestore profile roles and trusted administrative decisions govern application access; new accounts start as tenants.
+Cloud Firestore: Stores profiles, properties, nested rooms, conversations, visits, rental requests, tenancies, service requests, and financial records. Rules and transactions constrain permitted operations.
+Firebase Storage: Stores property photos, permit images, application photos, and other uploaded media under access-controlled paths. Device photo caches retain selected public images separately.
+Local OCR: Google ML Kit recognizes text from permitted images on the device (Google, 2024). Hosts correct the parsed values before uploading the image and details for administrative review.
+Maps and Online Services: Google Maps displays locations and opens external walking directions. Cloud Functions handles catalog access, allocation, finance, and scheduled updates. Firebase Messaging supports push notifications, and Firebase AI Logic supports the housing assistant. The Laravel/Filament workspace provides web administration.
+Security and Data Privacy
+Boarding House Finder protects user accounts and personal records through five complementary mechanisms. First, Firebase Authentication manages credentials and password hashing so plaintext passwords are never stored in application collections. Second, Cloud Firestore and Firebase Storage security rules enforce role-based and participant-scoped access so users can read or modify only their own records and conversations, while only verified administrators can approve role applications, listings, and business permits. Third, critical rental allocations, payment receipts, receipt voids, and move-out settlements are executed on the server by Cloud Functions to prevent unauthorized client-side tampering. Fourth, Firebase App Check with Play Integrity attestation blocks requests from unauthorized copies of the mobile app. Fifth, personal dataâ€”including full names, birth dates, addresses, contact numbers, and business permit imagesâ€”is collected strictly for housing discovery, tenancy coordination, and administrative review in accordance with Republic Act No. 10173, the Data Privacy Act of 2012 (Republic Act No. 10173, 2012).
+Installation Instructions
+For Android Users:
+1. Obtain the authorized Boarding House Finder Android release APK (version 1.0.22+22) and copy it to a compatible smartphone running Android 7.0 (API Level 24) or higher.
+2. Open the APK in the deviceâ€™s file manager. If Android prompts for permission, allow installation from that source for this installation, select Install, and disable the permission afterward if it is no longer needed.
+3. Launch Boarding House Finder. Select Guest access to view public listings, or choose Sign Up to create a Tenant account and complete the email-verification step before signing in.
+4. Grant location and image/camera permissions only when the requested feature requires them. Confirm internet connectivity for live listings, messaging, Maps, and online services; previously viewed public listings may be available offline.
+For Developers:
+1. Clone the project repository and run flutter pub get in the root folder using Flutter 3.35.7 and Dart 3.9.2.
+2. Configure the Firebase project, and place google-services.json in 
+2. Connect the mobile project to the teamâ€™s Firebase project, place the project-specific google-services.json in android/app, and configure the authorized Google Maps API key and Firebase App Check settings. Do not commit private keys or service-account credentials to a public repository.
+3. Install Node.js 22 dependencies in the functions folder and deploy Firestore rules, Storage rules, indexes, and Cloud Functions using firebase deploy.
+4. In the admin folder, run composer install, copy .env.example to .env, enter the approved Firebase service-account path and SQLite settings, generate the Laravel application key, and execute php artisan migrate. Keep .env and service-account credentials outside version control.
+5. Assign the admin role to the initial administrator account in Users/{uid} and start the web administration workspace with php artisan serve.
+6. Build the signed Android release package using flutter build apk --release.
+CHAPTER 4
+METHODOLOGY
+This chapter describes the development approach, requirements gathering, system analysis, database and interface design, implemented modules, testing results, and ISO/IEC 25010:2011 software-quality evaluation of Boarding House Finder.
+Software Development Model
+The researchers used an Agile-informed iterative approach to develop Boarding House Finder. The approach is consistent with the Agile Manifestoâ€™s principles of accommodating revised requirements, delivering working software, and reflecting on ways to improve it (Beck et al., 2001). In this project, requirements from ten interviewed RSU students and three Odiongan property hosts informed the role-specific workflows; adviser feedback and testing prompted refinements to login behavior, listing filters, room capacity, permit correction, and rental records. These are documented examples of iteration rather than evidence that the team adopted every practice in a named Agile framework.
+
+Figure 4.1. Agile Model
+Figure 4.1 presents six project-level phases used to explain the work. These phases describe the overall development process; they are distinct from the six feature-development sprints recorded in Table 4.1. The following activities and project examples connect the model with the teamâ€™s documented work:
+1. Requirements gathering and analysis. The researchers interviewed ten tenants and three property hosts, identified problems with scattered vacancy announcements and separate inquiries, and translated the findings into role-specific features. Beck et al. (2001) emphasize responding to changing requirements; the team subsequently adjusted functions based on testing and adviser feedback.
+2. Design. The researchers prepared the context and data-flow diagrams, use cases, Cloud Firestore collection relationships, and mobile screens shown in this chapter. The Scrum Guide describes inspection and adaptation of an evolving product (Schwaber & Sutherland, 2020); in this project, the role-specific data flows and permit correction screens were refined as implementation revealed needed changes. The manuscript does not establish that formal Scrum review events were used.
+3. Development. Features were implemented incrementally across six recorded sprints from June to November 2026 (Table 4.1). For example, the early work established account access and Explore/Map, followed by permit OCR, room inventory, rental coordination, tenancy records, water services, offline browsing, and administration. This incremental delivery is consistent with the emphasis on useful increments in Schwaber and Sutherland (2020).
+4. Testing. The team used eight documented unit-test cases (Table 4.7), ten system-testing criteria (Table 4.8), automated Flutter, Cloud Functions, and Laravel test suites, and an Android offline-device check to review the evaluated build. Fowler (2024) explains the value of prompt feedback from automated tests in an integration workflow. The recorded test counts support the use of automated checks, but no documented continuous-integration pipeline or daily integration schedule is supplied, so neither is claimed here.
+5. Deployment and evaluation. The Android release build 1.0.22+22, its Firebase services, and the Laravel/Filament administration workspace formed the evaluated configuration. Twenty-six respondents subsequently completed the study questionnaire; thirteen personally explored the application and thirteen viewed a demonstration. These questionnaire responses are analyzed separately from the technical test results.
+6. Review and revision. The team recorded corrections to authentication role persistence, permit entry, occupancy badges, financial ledgers, water-order notifications, and offline browsing (Table 4.1). This evidence illustrates the Agile principle of reflecting on results and adapting the product (Beck et al., 2001).
+The six phases overlap in the schedule because design, development, testing, and revision were revisited as features matured. The six sprints are feature-delivery periods within that broader process, not six repetitions of the entire phase diagram. The team does not claim to have implemented all Scrum roles, artifacts, and events or a formal continuous-integration pipeline.
+Application of the Agile Model
+The feature-development work was organized into six recorded sprints during Juneâ€“November 2026, as summarized in Table 4.1. Each record identifies its feature scope, planned versus recorded timing, and a specific correction or refinement. The project schedule in Figure 4.3 covers the wider period from December 2025 through November 2026, including requirements gathering, analysis, design, testing, deployment, and revision.
+Table 4.1. Sprint Record
+Sprint and features
+Gantt plan
+Recorded work
+Documented changes
+1. Login, registration, roles, Explore, and Map
+Julâ€“Sep (login and Maps)
+Augâ€“Sep
+Sign-in preserved the host role. Explore and map displayed live listings.
+2. Properties, rooms, bed spaces, and permit OCR
+Augâ€“Oct (permit review)
+Augâ€“Oct
+Hosts could correct permit details before review. Inventory fixes corrected room and bed counts.
+3. Inquiries, visits, rental applications, and offers
+Junâ€“Dec
+Sepâ€“Oct
+The form blocked duplicate applications. Tenants could review and accept a hostâ€™s offer.
+4. Tenancies, rent records, and move-out settlements
+Junâ€“Dec
+Sepâ€“Nov
+Hosts could void incorrect receipts, keep the originals, and itemize move-out deductions.
+5. Water orders, maintenance, and notifications
+Junâ€“Dec
+Sepâ€“Nov
+Water-order alerts opened the correct order. Tenants could message its provider directly.
+6. Offline browsing, housing assistant, and admin review
+Octâ€“Dec (admin review)
+Sepâ€“Nov
+The Android offline-device check reportedly reopened a saved listing, ten rooms, and five photos; the signed device record or log is required in Appendix C.
+Planning and Requirement Gathering Phase
+Fishbone Diagram
+
+Figure 4.2. Fishbone Diagram
+
+Figure 4.2 summarizes four factors identified during the researchersâ€™ local problem analysis: Method, Machine, Materials, and Measurement. It is a project-specific cause-and-effect synthesis based on the ten tenant interviews and three property-host interviews described in Chapter 1, rather than a reproduced model of the application architecture.
+The Method category highlights the fragmented posting of boarding house vacancies through Facebook groups, physical signs, and word of mouth, making information difficult to access in one place. The Machine category emphasizes the difficulty experienced by students who are new to Odiongan and unfamiliar with the locations of available boarding houses. The Materials category concerns the lack of accessible information regarding boarding house business permits, making it difficult for students to determine which properties have submitted the necessary documents. Lastly, the Measurement category highlights the limited sharing of previous boarders' experiences, preventing new students from accessing feedback that could help them evaluate potential accommodations.
+These identified factors provide the basis for developing the Boarding House Finder application. The proposed system aims to address these challenges by providing centralized property listings, map-based location discovery, business permit submission and administrative review, and tenant feedback. Through these features, the application seeks to improve access to boarding house information and help students make more informed accommodation decisions.
+Existing Pre-printed Forms and Sample Reports
+During planning, the researchers interviewed ten students from RSU Main Campus who were renting boarding-house accommodations and three property hosts in Odiongan, Romblon. The team examined the record types relevant to local operations, including business permits, room-condition notes, and rent or tenancy records. Table 4.2 compares these record types with the functions implemented in Boarding House Finder. The manuscript currently describes the record types but does not reproduce the original blank or completed forms.
+Manual Record Types and Their System Relationship
+1. Business Permit and Supporting Documents: Property Hosts hold municipal business permits issued by the local government. In Boarding House Finder, hosts capture or upload an image of the permit, review the permit number and validity dates extracted on the phone by Google ML Kit OCR, and submit the record for administrator review.
+2. Inspection and Condition Records: Physical room inspections document the condition of an accommodation unit. In Boarding House Finder, Property Hosts record move-out inspection notes, photographs, and itemized deductions when finalizing a tenancy settlement.
+3. Tenant and Rent Records: Manual logbooks and paper receipts track occupant details, move-in dates, monthly rent, deposits, and balances. Boarding House Finder links approved rental offers and host assignments to digital tenancy ledgers, payment receipts, receipt voids, and move-out settlement records.
+Comparable Outputs from the Implemented System
+1. Administrative Review Workspace: The Laravel/Filament web workspace consolidates role-application approvals, property and permit reviews, provider verification, reported listings, and audit logs.
+2. Public Listing and Permit Status: Approved listings display room configurations, pricing, amenities, map coordinates, and a permit-verification badge so prospective tenants can compare accommodations clearly.
+3. Tenancy Ledger and Move-Out Settlement: Tenants and Property Hosts share a synchronized view of recorded rent receipts, advance credits, security deposits, and finalized move-out settlements.
+Table 4.2. Comparison of Record Types and Application Functions
+Record Type
+Manual Context
+Implemented Application Function
+Permit document
+Issued by the relevant authority
+The host uploads an existing permit for platform review.
+Permit storage
+Physical or office records
+Private image in storage; details in Firestore.
+Review status
+Direct inquiry or document checking
+Admin decision and public status indicator.
+Inspection records
+Physical assessment of conditions
+Host move-out notes recorded digitally during tenancy settlement.
+Tenant and rent records
+Host records or ledger
+Tenancies, receipts, corrections, and balances.
+Expiry and reminders
+Checking dates and due records
+Host permit warnings and scheduled rent reminders.
+
+Project Schedule (Gantt Chart)
+Agile Phase
+Specific Activity
+Track
+2025
+2026
+
+
+
+Dec
+Jan
+Feb
+Mar
+Apr
+May
+Jun
+Jul
+Aug
+Sep
+Oct
+Nov
+1. RequirementsGathering
+User interviews (students and Property Hosts)
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+Boarding house data gathering
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+2. Analysis
+Analyze data and user personas
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+Refine user stories and backlog.
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+Define functional and non-functional requirements
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+3. Design
+UI wireframing and prototyping
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+System architecture and database schema design
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+4. Development
+Firebase setup and environment configuration
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+Google Maps integration and basic locator
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+Login and registration module
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+Permit upload and OCR-assisted review
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+Filtering and search functionality
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+Messaging, visits, rentals, tenancies, and services
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+Offline browsing, housing assistant, and admin workspace
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+5. Testing
+Unit testing (continuous)
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+Integration and system testing (incl. Oct 25 offline test)
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+User acceptance testing with local users
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+ISO/IEC 25010 software quality evaluation
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+6. Deploymentand Revision
+Android release build and evaluation package
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+
+System revisions and final documentation
+Plan
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+Actual
+
+
+
+
+
+
+
+
+
+
+
+
+Legend: Light bars = planned activity; dark bars = recorded actual activity. Project period: December 2025â€“November 2026.
+Figure 4.3. Planned and Actual Project Activities, December 2025â€“November 2026
+
+Figure 4.3 shows the planned and recorded activities from December 2025 to November 2026. The schedule is organized into six project phases: requirements gathering, analysis, design, development, testing, and deployment/revision. Each activity has separate planned and actual tracks, with lighter and darker bars indicating the corresponding months. Requirements gathering began in December 2025; analysis and design followed during the early and middle months of 2026. The six feature-development sprints recorded in Table 4.1 were undertaken within the development phase during Juneâ€“November 2026. Unit, integration, and system testing overlapped development; the offline-device check was recorded on October 25, 2026, and questionnaire responses were collected from October 21 to November 18, 2026. The schedule reflects the phases and sprints documented in the project record.
+Analysis Phase
+Context Diagram
+
+Figure 4.4. Context Diagram
+
+Figure 4.4 shows the context diagram of Boarding House Finder. Each arrow is labeled with the information exchanged between the platform, its five user roles (Guest, Tenant, Property Host, Service Provider, and Administrator), and its two external services (Google Maps and Google Gemini via Firebase AI Logic).
+Guests supply search criteria and receive public listings and map locations. Tenants supply login details, inquiries, visit and rental requests, offer acceptances, drinking-water orders, maintenance requests, reviews, reports, and role applications, and receive messages, visit and offer updates, tenancy and rent records, service updates, and notifications. Property hosts supply property, room, permit, visit, offer, payment, settlement, and maintenance updates and receive inquiries, requests, occupancy records, and review decisions. Service providers manage their business profiles, drinking-water products, and order statuses. Administrators submit review decisions and moderation actions and receive review queues, reports, and audit logs. Google Maps provides map tiles and property location views, while Google Gemini via Firebase AI Logic processes housing-assistant questions with listing context and returns generated replies.
+Level 0 Data Flow Diagram
+
+Figure 4.5. Level 0 Data Flow Diagram
+
+Figure 4.5 presents the Level 0 Data Flow Diagram of Boarding House Finder, decomposing the system into seven core processes connected to thirteen data stores: (1.0) Manage Accounts and Roles using D1 Users and D2 RoleApplications; (2.0) Discover Listings using D3 Properties and Rooms, D4 SavedListings, Google Maps, and Google Gemini; (3.0) Process Permits using D5 BusinessPermits; (4.0) Coordinate Visits and Rentals using D6 Conversations and Messages, D7 VisitRequests, D8 RentalRequests, and D9 Tenancies; (5.0) Record Payments and Settlements using D10 Payments, PaymentVoids, MoveOutSettlements, and DepositRefunds; (6.0) Manage Services using D11 Service Providers and Services and D12 Service Requests; and (7.0) Review and Moderate using D2, D3, D5, and D13 Listing Reports.
+Use Case Diagram
+
+Figure 4.6. Use Case Diagram
+
+Figure 4.6 presents the use case diagram of Boarding House Finder, illustrating the interactions of its five actors: Guest, Tenant, Property Host, Service Provider, and Administrator.
+Guests can browse public boarding house listings, view property locations through maps, explore available services, and access previously saved listings offline. Tenants can register and log in to access additional features, including saving listings, using the housing assistant, sending inquiries, scheduling visits, applying for rentals, accepting rental offers, and viewing rent records. They can also order drinking water, request maintenance, submit reviews or reports, and apply for property host or service provider roles.
+Property hosts can manage their properties, rooms, and bed spaces, submit business permits for review; respond to visit requests, send rental offers; assign tenants; record payments, finalize move-out settlements, and update maintenance requests. Service providers can manage their business profiles, maintain drinking-water product listings, and update customer orders. Administrators are responsible for reviewing role applications, property listings, business permits, and service providers, as well as moderating reports and viewing audit logs.
+The diagram also illustrates the authentication requirements through the log-in use case, which is associated with role-specific functions. Access to property management and service provider features depends on administrative approval of the corresponding role applications. Overall, the use case diagram defines the system's functional capabilities and demonstrates how different users interact with Boarding House Finder to support property discovery, rental management, service coordination, and administrative oversight.
+Scenario 1: Property Discovery and Rental Coordination
+Actor: Tenant, with a property host responding.
+Precondition: The listing is available in the approved catalog. Guests may browse properties, but an account is required to send inquiries or submit rental requests.
+Success End State: The tenant accepts a valid rental offer, and the system creates a tenancy for the selected room or bed space.
+Flow of Events:
+1. The user opens Explore or Map and filters boarding-house listings based on budget, amenities, availability, or distance from RSU.
+2. The user reviews the property and room details and logs in as a tenant to initiate an inquiry with the property host.
+3. The Tenant and property host schedule and complete a property visit through the conversation workflow.
+4. After both parties confirm visit completion, the tenant submits a rental application, and the property host issues a rental offer with the agreed terms.
+5. The tenant accepts the offer, and a server transaction verifies availability, allocates the room or bed space, and creates the tenancy record.
+Alternate Flows:
+3a. Schedule Change: The property host proposes a different visit schedule. The tenant may accept the proposed schedule or cancel the visit request.
+4a. Application Rejected: The property host declines the rental application. The system updates the application status and notifies the tenant.
+5a. Room Unavailable: Another tenant occupies or reserves the selected room or bed space before the offer is accepted. The system prevents the allocation and notifies the tenant that the accommodation is no longer available.
+5b. Offer Expired: The tenant does not accept the rental offer within the configured seven-day validity period. The offer expires, and the tenant must request a new offer if they wish to proceed.
+Scenario 2: Host Permit Processing and Review
+Actor: Property Host and Administrator.
+Precondition: An approved property host account manages a registered property and has permission to submit its business permit for review.
+Success End State: The submitted permit is reviewed by the administrator, and an approval or rejection decision is recorded in the system.
+Flow of Events:
+1. The property host opens the permit-upload screen for a registered property and selects or captures a photograph of the municipal business permit.
+2. Google ML Kit Text Recognition processes the image on the phone and passes the recognized text to the permit parser.
+3. The parser extracts the permit number, issue date, and expiry date into editable form fields.
+4. The Property Host reviews and corrects the extracted details or fills in any missing values, and the app validates required fields and date order.
+5. The permit image and verified details are uploaded for administrative review, and the Administrator records an approval or rejection decision.
+Alternate Flows: 
+3a. OCR Recognition Failure: Google ML Kit cannot recognize the document text, or the parser cannot extract the required information. The system allows the property host to enter the permit details manually before proceeding with submission.
+5a. Permit Rejected: The administrator finds incomplete, incorrect, or unacceptable permit information and rejects the submission with an explanatory note. The host receives the rejection status and may correct the information or upload a new permit image for resubmission.
+Scenario 3: Host-Directed Maintenance
+Actor: Tenant and Property Host, with administrative oversight.
+Precondition: The tenant has an eligible tenancy associated with a property host. The current tenancy selector includes active and upcoming effective tenancies.
+Success End State: The maintenance request has a recorded host response and reaches an appropriate outcome, such as resolved, unable to proceed, or cancelled.
+Flow of Events:
+1. The Tenant selects their active tenancy, describes the maintenance concern, and optionally attaches photographs and room location details.
+2. The system creates a maintenance request linked to the property and its responsible property host.
+3. The property host acknowledges the request and records a progress note, such as scheduling a repair appointment.
+4. The property host updates the maintenance status as work progresses, and the tenant monitors the status history and receives notifications.
+5. Once the repair is finished, the property host marks the request resolved and records the resolution details.
+Alternate Flows:
+4a. Unable to Proceed: The property host cannot complete the requested maintenance because of unavailable resources, scheduling constraints, or other circumstances. The host updates the request to an "unable to proceed" status and records the reason. The tenant is notified of the outcome.
+4b. Request Cancelled: The tenant decides that maintenance is no longer necessary and cancels the request, provided cancellation is allowed by its current status. The system records the cancellation and updates the request status accordingly.
+Design Phase
+Entity-Relationship Diagram (Cloud Firestore Collections) 
+
+Figure 4.7. Entity-Relationship Diagram of Cloud Firestore Collections 
+
+Figure 4.7 illustrates the document-oriented schema and cardinality relationships in Cloud Firestore and supporting storage. Each user's document relates 1-to-0..1 with role applications (by uid) and 1-to-many with properties (by ownerId). Each property relates 1-to-many with nested rooms, business permits, listing reviews, and listing reports, while each room relates 1-to-many with nested DeckRequests. Conversations relate 1-to-many with Messages and VisitRequests (by conversationId). A completed VisitRequest relates 1-to-0..1 with a RentalRequest (by visitRequestId), which relates 1-to-0..1 with a Tenancy (by rentalRequestId). Each tenancy relates 1-to-many with Payments (by tenancyId) and 1-to-0..1 with moveOutSettlements and depositRefunds (sharing tenancyId). ServiceProviders relate 1-to-many with Services (by providerId), and ServiceRequests relate 1-to-0..1 with ServiceReviews (sharing requestId).
+Table 4.3 summarizes the stored workflow status values and their normal progression across records.
+Table 4.3. Status Values
+Record
+Typical Progression
+Other States
+Visit request
+pending â†’ confirmed â†’ completed_pending_confirmation â†’ completed
+reschedule_proposed; declined; cancelled; no_show; expired
+Rental request
+pending â†’ offered â†’ approved
+declined; cancelled; expired
+Tenancy
+upcoming â†’ active â†’ ended
+cancelled
+Listing
+pendingReview â†’ approved
+Paused;rejected;
+archived
+Business permit
+pendingReview â†’ approved
+rejected
+Room (stored)
+available â†’ occupied â†’ available
+maintenance
+A visit reaches completion after both the tenant and Property Host confirm completion, which unlocks the standard rental application and offer-acceptance workflow. Scheduled Cloud Functions process visit and rental expiry and activate due move-ins daily at 00:15 and send rent reminders daily at 08:00 (Asia/Manila time).
+Collection and Storage Summary
+Table 4.4. Collection and Storage Summary
+Collection / Store
+Purpose
+Principal Content
+Users/{uid}
+Account profile
+Identity reference, contact details, role, and profile flags.
+Users/{uid}/SavedListings/{propertyId}
+Saved listings
+Property identifier and save time.
+RoleApplications/{uid}
+Reviewed role access
+Applicant details, requested role, and review decision.
+Properties/{propertyId}
+Property catalog
+Owner, address, location, amenities, photos and publication state.
+Properties/{propertyId}/Rooms/{roomId}
+Room inventory
+Capacity, rates, condition, allocation, and bed-deck arrays.
+Properties/{propertyId}/Rooms/{roomId}/DeckRequests/{requestId}
+Bed-deck changes
+Requested deck action and review status.
+BusinessPermits/{permitId}
+Permit submission
+Image, extracted/corrected fields, and administrative review.
+Conversations/{conversationId}
+Inquiry context
+Tenant, host, property, room, and workflow references.
+Messages/{messageId}
+Inquiry messages
+Conversation link, sender, content, type, and payload.
+HostVisitSettings/{hostId}
+Visiting hours
+Enabled days, time window, and visit duration.
+VisitRequests/{visitId}
+Property visits
+Schedule, proposals, completion, expiry, and status.
+RentalRequests/{rentalId}
+Rental workflow
+Application, room/bed selection, offer, and acceptance state.
+Tenancies/{tenancyId}
+Accommodation record
+Participants, allocated space, rent, dates, and move-out information.
+LandlordTenancyGuards/{landlordId}/Tenants/{tenantId}
+Allocation guard
+Coordinates tenant allocation within a host workspace.
+Payments/{paymentId}
+Recorded receipts
+Tenancy, amount, period, method, kind, and timestamps.
+PaymentVoids/{paymentId}
+Receipt correction
+Original receipt reference, reason, actor, and recording time.
+MoveOutSettlements/{tenancyId}
+Final settlement
+Recorded charges, deposit treatment, and settlement totals.
+DepositRefunds/{tenancyId}
+Refund record
+Recorded refund of money handled outside the app.
+ServiceProviders/{providerId}
+Provider profile
+Business identity, verification, availability, and coverage.
+Services/{serviceId}
+Provider catalog
+Category, products/options, prices, fees, and publication state.
+ServiceRequests/{requestId}
+Service coordination
+Water orders or host-directed maintenance, with category-specific details.
+ServiceRequests/{requestId}/Messages/{messageId}
+Service conversation
+Request-related participant messages.
+ServiceReviews/{requestId}
+Service feedback
+Provider, tenant, completed request, rating, and comment.
+ListingReviews/{reviewId}
+Property feedback
+Property, tenant, rating, comment, and creation time.
+ListingReports/{reportId}
+Listing complaints
+Reporter, property, category, note, and review state.
+Notifications/{notificationId}
+Alerts
+Recipients, text, read-state map, and navigation target.
+Firebase Authentication
+Identity service
+Account credentials and authentication identity; separate from users.
+Firebase Storage
+Media objects
+Property, permit, profile, service, and contract files.
+Device files / GetStorage
+Local retention
+Viewed public listings, downloaded photos, and scoped assistant history.
+Laravel relational store
+Admin operations
+Local users, admin_audit_logs, sessions, cache, and job records.
+
+The summary separates Firestore domain data, Firebase identity and media, device storage, and the admin application's relational records. Firestore collection names are case-sensitive. Rooms and DeckRequests are nested beneath their parent property and room, while service-request messages are nested beneath the request. The design intentionally uses arrays, maps, and copied display values where required by the workflows.
+Device storage is deliberately limited. The viewed-listing store defaults to 100 public listing snapshots, and the photo cache retains up to 150 MiB of downloaded images. An unopened listing or missing image is not available merely because the app is offline-capable. Wishlist membership remains under the user's cloud profile. The housing assistant retains guest/user-scoped conversation history locally and supplies up to 40 listing snapshots to the online AI service.
+Data Dictionary
+Table 4.5. Data Dictionary
+Collection
+Field
+Type
+Required
+Description
+Example
+Users
+{uid}
+String
+Yes
+Document ID (path key).
+U001
+Users
+fullName
+String
+Yes
+User's full name.
+Juan Dela Cruz
+Users
+email
+String
+Yes
+Login email.
+juan@example.com
+Users
+Phone
+Number
+String
+No
+Mobile number.
+09XXXXXXXXX
+Users
+role
+String
+Yes
+tenant, landlord, service
+Provider, or admin.
+tenant
+Users
+isEmailVerified
+Boolean
+Yes
+Email verification flag.
+true
+Users
+isProfileActive
+Boolean
+Yes
+Profile availability flag.
+true
+Users
+profile picture
+String
+No
+Profile image reference.
+https://example.org/u.jpg
+Users
+device token
+String
+No
+Push
+notification token.
+FCM-token-01
+Users
+Verification
+Status
+String
+Yes
+Profile review status.
+unknown
+Users
+createdAt
+Timestamp
+Yes
+Creation timestamp.
+2026-10-25 09:00
+Users
+Updated
+At
+Timestamp
+Yes
+Latest profile update.
+2026-10-25 10:00
+Saved
+Listings
+{prRequiredproperty ID}
+String
+Yes
+Document ID (path key).
+P001
+Saved
+Listings
+propertyId
+String
+Yes
+Property ID.
+P001
+Saved
+Listings
+createdAt
+Timestamp
+Yes
+Creation timestamp.
+2026-10-25 09:00
+RoleApplicationRequiredRequireds
+{uid}
+String
+Yes
+Document ID (path key).
+U001
+RoleApplications
+ownerId
+String
+Yes
+Property or application owner identifier.
+U001
+RoleApplications
+requestedRole
+String
+Yes
+Requested Property Host or Service Provider role.
+landlord
+RoleApplications
+status
+String
+Yes
+Current record workflow state.
+pendingReview
+RoleApplications
+businessName
+String
+Yes
+Business display name.
+Sample BH
+RoleApplications
+contactNumber
+String
+Yes
+Application contact number.
++639XXXXXXXXX
+RoleApplications
+businessAddress
+String
+Yes
+Business address.
+Odiongan, Romblon
+RoleApplications
+hostRelationship
+String
+Cond.
+Host only: owner or authorizedManager.
+owner
+RoleApplications
+propertyType
+String
+Cond.
+Host only: accommodation type.
+boardingHouse
+RoleApplications
+authorizationConfirmed
+Boolean
+Cond.
+Host must confirm authority.
+true
+RoleApplications
+photoUrls
+Array
+No
+Image reference array; may be empty.
+["https://example.org/p.jpg"]
+RoleApplications
+reviewNote
+String
+No
+Administratorâ€™s decision explanation.
+Details checked.
+RoleApplications
+reviewedBy
+String
+Cond.
+Reviewing administrator identifier.
+A001
+RoleApplications
+reviewedAt
+Timestamp
+Cond.
+Review decision time.
+2026-10-26 09:00
+Properties
+{propertyId}
+String
+Yes
+Document ID (path key).
+P001
+Properties
+ownerId
+String
+Yes
+Property or application owner identifier.
+H001
+Properties
+name
+String
+Yes
+Property name.
+Sample BH
+Properties
+street
+String
+Yes
+Street address.
+Sample Street
+Properties
+barangay
+String
+Yes
+Barangay name.
+Liwayway
+Properties
+municipality
+String
+Yes
+Municipality name.
+Odiongan
+Properties
+location
+GeoPoint
+Yes
+Property latitude and longitude.
+(12.40, 121.98)
+Properties
+amenities
+Array
+Yes
+Available amenities array.
+["Wi-Fi"]
+Properties
+roomConfigs
+Array
+Yes
+Embedded room configuration array.
+[{type: "Solo", rentPhp: 2500, ...}]
+Properties
+houseRules
+String
+No
+Optional house rules.
+No smoking.
+Properties
+coverPhotoUrl
+String
+Yes
+Cover image URL.
+https://example.org/p.jpg
+Properties
+exteriorPhotoUrls
+Array
+Yes
+Exterior image array.
+["https://example.org/e.jpg"]
+Properties
+interiorPhotoUrls
+Array
+Yes
+Interior image array.
+["https://example.org/i.jpg"]
+Properties
+monthlyRentPhp
+Integer
+Yes
+Monthly rent in whole pesos.
+2500
+Properties
+depositPhp
+Integer
+Yes
+Deposit in whole pesos.
+2500
+Properties
+totalRooms
+Integer
+Yes
+Total configured rooms.
+10
+Properties
+capacityPerRoom
+Integer
+Yes
+Configured occupants per room.
+2
+Properties
+listingStatus
+String
+Yes
+Property publication state.
+approved
+Properties
+isPermitVerified
+Boolean
+Yes
+Public permit-review indicator.
+true
+Rooms
+{roomId}
+String
+Yes
+Document ID (path key).
+R001
+Rooms
+label
+String
+Yes
+Room label.
+Room 1
+Rooms
+type
+String
+Yes
+Room type, such as Solo or Bed Spacer.
+Solo
+Rooms
+status
+String
+Yes
+Current record workflow state.
+available
+Rooms
+capacity
+Integer
+Yes
+Occupant capacity.
+2
+Rooms
+rentPhp
+Integer
+Yes
+Room rent in whole pesos.
+2500
+Rooms
+depositPhp
+Integer
+Yes
+Deposit in whole pesos.
+2500
+Rooms
+isArchived
+Boolean
+Yes
+Room archive flag; false by default.
+false
+Rooms
+photoUrls
+Array
+No
+Room image URLs; may be empty.
+["https://example.org/p.jpg"]
+Rooms
+decks
+Array
+Cond.
+Bed slots for a Bed Spacer room.
+[{deckNumber: 1, position: "lower", ...}]
+Rooms
+assignedTenancyId
+String
+Cond.
+Set when a tenancy reserves or occupies the room.
+T001
+BusinessPermits
+{permitId}
+String
+Yes
+Document ID (path key).
+BP001
+BusinessPermits
+ownerId
+String
+Yes
+Property or application owner identifier.
+H001
+BusinessPermits
+propertyId
+String
+Yes
+Property ID.
+P001
+BusinessPermits
+imageUrl
+String
+Yes
+Permit image reference.
+https://example.org/bp.jpg
+BusinessPermits
+ocrRawText
+String
+No
+Recognized permit text.
+Permit No. BP-001
+BusinessPermits
+permitNumber
+String
+Yes
+Corrected permit identifier.
+BP-2026-001
+BusinessPermits
+issueDate
+Timestamp
+Yes
+Permit issue date.
+2026-01-01
+BusinessPermits
+expiryDate
+Timestamp
+Yes
+Permit expiry date.
+2026-12-31
+BusinessPermits
+status
+String
+Yes
+Current record workflow state.
+pendingReview
+BusinessPermits
+reviewNote
+String
+No
+Administratorâ€™s decision explanation.
+Details checked.
+BusinessPermits
+reviewedBy
+String
+Cond.
+Reviewing administrator identifier.
+A001
+Conversations
+{conversationId}
+String
+Yes
+Document ID (path key).
+C001
+Conversations
+tenantId
+String
+Yes
+Tenant ID.
+U001
+Conversations
+landlordId
+String
+Yes
+Property Host ID.
+H001
+Conversations
+boardingHouseId
+String
+Yes
+Property ID.
+P001
+Conversations
+roomId
+String
+Yes
+Room ID.
+R001
+Conversations
+status
+String
+Yes
+Current record workflow state.
+active
+Conversations
+lastMessage
+String
+No
+Conversation preview text.
+Is a room available?
+Conversations
+lastMessageAt
+Timestamp
+Yes
+Latest message time.
+2026-10-25 10:00
+Conversations
+unreadByTenant
+Integer
+Yes
+Tenant unread counter.
+1
+Conversations
+unreadByLandlord
+Integer
+Yes
+Property Host unread counter.
+0
+Conversations
+activeVisitRequestId
+String
+Cond.
+Current visit identifier.
+V001
+Conversations
+activeRentalRequestId
+String
+Cond.
+Current rental identifier.
+RR001
+Conversations
+tenancyId
+String
+Cond.
+Related tenancy identifier.
+T001
+Messages
+{messageId}
+String
+Yes
+Document ID (path key).
+M001
+Messages
+conversationId
+String
+Yes
+Inquiry conversation identifier.
+C001
+Messages
+senderId
+String
+Yes
+Sender ID.
+U001
+Messages
+message
+String
+Yes
+Chat or event message text.
+Is a room available?
+Messages
+type
+String
+Yes
+Message kind, such as text or inquiry.
+text
+Messages
+payload
+Map
+No
+Event details; empty for plain text.
+{}
+Messages
+createdAt
+Timestamp
+Yes
+Creation timestamp.
+2026-10-25 09:00
+HostVisitSettings
+{hostId}
+String
+Yes
+Document ID (path key).
+H001
+HostVisitSettings
+enabled
+Boolean
+Yes
+Visit availability switch.
+true
+HostVisitSettings
+weekdays
+Array
+Yes
+Enabled weekdays.
+[1, 2, 3, 4, 5]
+HostVisitSettings
+startMinute
+Integer
+Yes
+Start of visiting window, minutes after midnight.
+540
+HostVisitSettings
+endMinute
+Integer
+Yes
+End of visiting window, minutes after midnight.
+1020
+HostVisitSettings
+durationMinutes
+Integer
+Yes
+Visit duration in minutes.
+30
+VisitRequests
+{visitId}
+String
+Yes
+Document ID (path key).
+V001
+VisitRequests
+conversationId
+String
+Yes
+Inquiry conversation identifier.
+C001
+VisitRequests
+tenantId
+String
+Yes
+Tenant ID.
+U001
+VisitRequests
+landlordId
+String
+Yes
+Property Host ID.
+H001
+VisitRequests
+boardingHouseId
+String
+Yes
+Property ID.
+P001
+VisitRequests
+roomId
+String
+Yes
+Room ID.
+R001
+VisitRequests
+bedSpaceId
+String
+Cond.
+Required for a selected bed space.
+1-lower
+VisitRequests
+requestedDateTime
+Timestamp
+Yes
+Requested visit schedule.
+2026-11-20 10:00
+VisitRequests
+proposedDateTime
+Timestamp
+Cond.
+Set when a new visit time is proposed.
+2026-11-20 14:00
+VisitRequests
+status
+String
+Yes
+Current record workflow state.
+pending
+VisitRequests
+proposalBy
+String
+Cond.
+Party proposing a new visit time.
+landlord
+VisitRequests
+tenantCompletionConfirmed
+Boolean
+Cond.
+Set during tenant completion confirmation.
+true
+VisitRequests
+landlordCompletionConfirmed
+Boolean
+Cond.
+Set during host completion confirmation.
+true
+VisitRequests
+expiresAt
+Timestamp
+Cond.
+Expiry set by the visit workflow.
+2026-11-27 10:00
+VisitRequests
+noShowEligibleAt
+Timestamp
+Cond.
+Set for the no-show decision window.
+2026-11-20 11:00
+RentalRequests
+{rentalId}
+String
+Yes
+Document ID (path key).
+RR001
+RentalRequests
+conversationId
+String
+Yes
+Inquiry conversation identifier.
+C001
+RentalRequests
+visitRequestId
+String
+Yes
+Source visit identifier.
+V001
+RentalRequests
+tenantId
+String
+Yes
+Tenant ID.
+U001
+RentalRequests
+landlordId
+String
+Yes
+Property Host ID.
+H001
+RentalRequests
+boardingHouseId
+String
+Yes
+Property ID.
+P001
+RentalRequests
+roomId
+String
+Yes
+Room ID.
+R001
+RentalRequests
+bedSpaceId
+String
+Cond.
+Bed-space identifier when applicable.
+1-lower
+RentalRequests
+fullName
+String
+Yes
+Full name of the account holder or applicant.
+Juan Dela Cruz
+RentalRequests
+phoneNumber
+String
+Yes
+Contact telephone number.
+09XXXXXXXXX
+RentalRequests
+permanentAddress
+String
+Yes
+Rental applicantâ€™s permanent address.
+Odiongan, Romblon
+RentalRequests
+dateOfBirth
+Timestamp
+Yes
+Rental applicantâ€™s birth date.
+2004-05-15
+RentalRequests
+moveInDate
+Timestamp
+Yes
+Intended or recorded move-in date.
+2026-12-01
+RentalRequests
+status
+String
+Yes
+Current record workflow state.
+pending
+RentalRequests
+message
+String
+No
+Message or application text.
+Is a room available?
+RentalRequests
+monthlyRentPhp
+Integer
+Yes
+Monthly rent in whole pesos.
+2500
+RentalRequests
+expiresAt
+Timestamp
+Cond.
+Workflow expiry timestamp.
+2026-11-27 10:00
+Tenancies
+{tenancyId}
+String
+Yes
+Document ID (path key).
+T001
+Tenancies
+tenantId
+String
+Yes
+Tenant ID.
+U001
+Tenancies
+landlordId
+String
+Yes
+Property Host ID.
+H001
+Tenancies
+boardingHouseId
+String
+Yes
+Property ID.
+P001
+Tenancies
+roomId
+String
+Yes
+Room ID.
+R001
+Tenancies
+bedSpaceId
+String
+Cond.
+Bed-space identifier when applicable.
+1-lower
+Tenancies
+rentalRequestId
+String
+Cond.
+Source application; absent in direct assignment.
+RR001
+Tenancies
+conversationId
+String
+Cond.
+Linked conversation, when present.
+C001
+Tenancies
+visitRequestId
+String
+Cond.
+Linked completed visit, when present.
+V001
+Tenancies
+status
+String
+Yes
+Current record workflow state.
+active
+Tenancies
+monthlyRentPhp
+Integer
+Yes
+Monthly rent in whole pesos.
+2500
+Tenancies
+depositPhp
+Integer
+Yes
+Deposit in whole pesos.
+2500
+Tenancies
+lateFeePhp
+Integer
+Yes
+Late fee in whole pesos.
+100
+Tenancies
+moveInDate
+Timestamp
+Yes
+Intended or recorded move-in date.
+2026-12-01
+Tenancies
+startDate
+Timestamp
+Yes
+Tenancy start date.
+2026-12-01
+Tenancies
+endDate
+Timestamp
+Cond.
+Set when the tenancy ends.
+2027-05-31
+Tenancies
+autoRentReminders
+Boolean
+Yes
+Reminder flag; false by default.
+true
+Tenancies
+contractName
+String
+No
+Optional contract filename.
+lease.pdf
+Tenancies
+contractUrl
+String
+No
+Optional contract reference.
+https://example.org/lease.pdf
+Payments
+{paymentId}
+String
+Yes
+Document ID (path key).
+PAY001
+Payments
+tenancyId
+String
+Yes
+Related tenancy identifier.
+T001
+Payments
+tenantId
+String
+Yes
+Tenant ID.
+U001
+Payments
+landlordId
+String
+Yes
+Property Host ID.
+H001
+Payments
+propertyId
+String
+Yes
+Property ID.
+P001
+Payments
+kind
+String
+Yes
+Receipt type.
+rent
+Payments
+period
+String
+Yes
+Applicable rent period.
+2026-12
+Payments
+method
+String
+Yes
+Recorded external payment method.
+cash
+Payments
+amountPhp
+Integer
+Yes
+Recorded amount in whole pesos.
+2500
+Payments
+paidAt
+Timestamp
+Yes
+Payment date.
+2026-12-01 09:00
+Payments
+recordedAt
+Timestamp
+Yes
+Entry timestamp.
+2026-12-01 09:10
+Payments
+note
+String
+No
+Optional explanation.
+Cash received.
+PaymentVoids
+{paymentId}
+String
+Yes
+Document ID (path key).
+PAY001
+PaymentVoids
+reason
+String
+Yes
+Correction or decision reason.
+Duplicate receipt.
+PaymentVoids
+recordedAt
+Timestamp
+Yes
+Entry timestamp.
+2026-12-01 09:10
+MoveOutSettlements
+{tenancyId}
+String
+Yes
+Document ID (path key).
+T001
+MoveOutSettlements
+tenantId
+String
+Yes
+Tenant ID.
+U001
+MoveOutSettlements
+landlordId
+String
+Yes
+Property Host ID.
+H001
+MoveOutSettlements
+notes
+String
+Yes
+Inspection or settlement notes.
+Room checked; no damage.
+MoveOutSettlements
+photos
+Array
+No
+Inspection image references.
+[]
+MoveOutSettlements
+deductions
+Array
+No
+Itemized settlement deductions.
+[]
+MoveOutSettlements
+unpaidRentPhp
+Integer
+Yes
+Unpaid rent in whole pesos.
+0
+MoveOutSettlements
+deductionsPhp
+Integer
+Yes
+Total deductions in whole pesos.
+0
+MoveOutSettlements
+depositPhp
+Integer
+Yes
+Deposit in whole pesos.
+2500
+MoveOutSettlements
+advanceRentCreditPhp
+Integer
+Yes
+Unused advance rent in whole pesos.
+0
+MoveOutSettlements
+refundPhp
+Integer
+Yes
+Calculated refund in whole pesos.
+2500
+MoveOutSettlements
+balanceDuePhp
+Integer
+Yes
+Outstanding balance in whole pesos.
+0
+MoveOutSettlements
+recordedAt
+Timestamp
+Yes
+Entry timestamp.
+2026-12-01 09:10
+MoveOutSettlements
+recordedBy
+String
+Yes
+Account recording the operation.
+H001
+DepositRefunds
+{tenancyId}
+String
+Yes
+Document ID (path key).
+T001
+DepositRefunds
+tenantId
+String
+Yes
+Tenant ID.
+U001
+DepositRefunds
+landlordId
+String
+Yes
+Property Host ID.
+H001
+DepositRefunds
+amountPhp
+Integer
+Yes
+Recorded amount in whole pesos.
+2500
+DepositRefunds
+method
+String
+Yes
+Recorded external payment method.
+cash
+DepositRefunds
+note
+String
+Yes
+Refund reference or handover note.
+Cash refund handed over.
+DepositRefunds
+recordedAt
+Timestamp
+Yes
+Entry timestamp.
+2026-12-01 09:10
+ServiceProviders
+{providerId}
+String
+Yes
+Document ID (path key).
+SP001
+ServiceProviders
+userId
+String
+Yes
+Provider ID.
+SP001
+ServiceProviders
+businessName
+String
+Yes
+Business display name.
+Sample Water
+ServiceProviders
+phoneNumber
+String
+No
+Contact telephone number.
+09XXXXXXXXX
+ServiceProviders
+description
+String
+No
+Business description.
+Drinking water delivery.
+ServiceProviders
+verificationStatus
+String
+Yes
+pending, verified, or rejected.
+pending
+ServiceProviders
+isAvailable
+Boolean
+Yes
+Provider availability flag.
+true
+ServiceProviders
+publicLocation
+Map
+Cond.
+Public map pin and address when configured.
+{latitude: 12.40, longitude: 121.98, ...}
+ServiceProviders
+serviceArea
+Map
+Cond.
+Coverage when delivery is configured.
+{radiusKm: 3, barangayIds: []}
+ServiceProviders
+waterHours
+Map
+Cond.
+Operating hours for water ordering.
+{startTime: "08:00", endTime: "18:00", ...}
+Services
+{serviceId}
+String
+Yes
+Document ID (path key).
+S001
+Services
+providerId
+String
+Yes
+Selected provider identifier.
+SP001
+Services
+serviceName
+String
+Yes
+Service display name.
+Water refill
+Services
+category
+String
+Yes
+Catalog category: water or laundry.
+water
+Services
+status
+String
+Yes
+Current record workflow state.
+active
+Services
+priceModel
+String
+Yes
+Pricing calculation model.
+perUnit
+Services
+priceUnit
+String
+Yes
+Pricing unit.
+container
+Services
+basePricePhp
+Integer
+Yes
+Base service price in whole pesos.
+35
+Services
+deliveryFeePhp
+Integer
+Yes
+Delivery fee in whole pesos.
+10
+Services
+pickupFeePhp
+Integer
+Yes
+Pickup fee in whole pesos.
+0
+Services
+options
+Array
+Yes
+Embedded product options.
+[{id: "O001", name: "Refill", pricePhp: 35, ...}]
+Services
+photoUrls
+Array
+Cond.
+A photo or cover image is needed to publish.
+["https://example.org/p.jpg"]
+Services
+serviceLocation
+Map
+Cond.
+A valid map pin is needed to publish.
+{latitude: 12.40, longitude: 121.98, ...}
+Services
+coverage
+Map
+Cond.
+A radius or barangay coverage is needed to publish.
+{radiusKm: 3, barangayIds: []}
+Services
+availability
+Map
+Cond.
+Valid days and hours are needed to publish.
+{daysOfWeek: [1, 2, 3], startTime: "08:00", ...}
+ServiceRequests
+{requestId}
+String
+Yes
+Document ID (path key).
+SR001
+ServiceRequests
+tenantId
+String
+Yes
+Tenant ID.
+U001
+ServiceRequests
+providerId
+String
+Cond.
+Provider for a water or laundry order.
+SP001
+ServiceRequests
+landlordId
+String
+Cond.
+Responsible host for maintenance.
+H001
+ServiceRequests
+propertyId
+String
+Cond.
+Property for a maintenance request.
+P001
+ServiceRequests
+serviceId
+String
+Cond.
+Service ID for a catalog order.
+S001
+ServiceRequests
+productId
+String
+Cond.
+Selected product or option, when used.
+O001
+ServiceRequests
+category
+String
+Yes
+Request category, such as drinkingWater or maintenance.
+drinkingWater
+ServiceRequests
+serviceType
+String
+Yes
+Request subtype.
+drinkingWater
+ServiceRequests
+status
+String
+Yes
+Current record workflow state.
+pending
+ServiceRequests
+quantity
+Number
+Cond.
+Positive quantity for an order.
+2
+ServiceRequests
+unitPricePhp
+Integer
+Cond.
+Order unit price in whole pesos.
+35
+ServiceRequests
+totalPricePhp
+Integer
+Cond.
+Order total in whole pesos.
+80
+ServiceRequests
+deliveryLocation
+String
+Yes
+Delivery or service address.
+Room 1, Sample BH, Odiongan
+ServiceRequests
+paymentMethod
+String
+Cond.
+Payment choice for an order.
+cash
+ServiceRequests
+note
+String
+No
+Optional explanation.
+Deliver to the entrance.
+ServiceRequests
+photoUrls
+Array
+No
+Image reference array; may be empty.
+["https://example.org/p.jpg"]
+ServiceRequests
+scheduledAt
+Timestamp
+Cond.
+Future schedule required for a water order.
+2026-11-20 09:00
+ServiceReviews
+{requestId}
+String
+Yes
+Document ID (path key).
+SR001
+ServiceReviews
+providerId
+String
+Yes
+Selected provider identifier.
+SP001
+ServiceReviews
+tenantId
+String
+Yes
+Tenant ID.
+U001
+ServiceReviews
+rating
+Integer
+Yes
+Whole-number score from 1 to 5.
+5
+ServiceReviews
+comment
+String
+No
+Optional written feedback.
+Clean and comfortable.
+ListingReviews
+{reviewId}
+String
+Yes
+Document ID (path key).
+LR001
+ListingReviews
+propertyId
+String
+Yes
+Property ID.
+P001
+ListingReviews
+tenantId
+String
+Yes
+Tenant ID.
+U001
+ListingReviews
+rating
+Integer
+Yes
+Whole-number score from 1 to 5.
+5
+ListingReviews
+comment
+String
+Yes
+Written review; 8 to 500 characters.
+Clean and comfortable.
+ListingReports
+{reportId}
+String
+Yes
+Document ID (path key).
+REP001
+ListingReports
+reporterId
+String
+Yes
+Reporting ID.
+U001
+ListingReports
+propertyId
+String
+Yes
+Property ID.
+P001
+ListingReports
+category
+String
+Yes
+unsafe, inaccurate, or other.
+inaccurate
+ListingReports
+note
+String
+Yes
+Report explanation; at least 8 characters.
+The listed rent is incorrect.
+ListingReports
+status
+String
+Yes
+Current record workflow state.
+open
+Notifications
+{notificationId}
+String
+Yes
+Document ID (path key).
+N001
+Notifications
+senderId
+String
+Yes
+Sender ID.
+U001
+Notifications
+recipientIds
+Array
+Yes
+Recipient account identifiers.
+["H001"]
+Notifications
+title
+String
+Yes
+Notification title.
+New inquiry
+Notifications
+body
+String
+Yes
+Notification message text.
+You received an inquiry.
+Notifications
+type
+String
+Yes
+Notification category.
+Message
+Notifications
+seenBy
+Map
+Yes
+Per-user read flags; initially empty.
+{H001: true}
+Notifications
+route
+String
+Yes
+Destination route.
+/messaging/conversation
+Notifications
+routeId
+String
+Yes
+Destination record ID.
+C001
+Notifications
+createdAt
+Timestamp
+Yes
+Creation timestamp.
+2026-10-25 09:00
+DeckRequests
+{requestId}
+String
+Yes
+Document ID (path key).
+DR001
+DeckRequests
+tenantId
+String
+Yes
+Tenant ID.
+U001
+DeckRequests
+deckNumber
+Integer
+Yes
+Bunk-bed number.
+1
+DeckRequests
+position
+String
+Yes
+Upper or lower bed position.
+lower
+DeckRequests
+status
+String
+Yes
+Current record workflow state.
+pending
+Tenancy guard
+{tenantId}
+String
+Yes
+Document ID (path key).
+U001
+Tenancy guard
+landlordId
+String
+Yes
+Host identified by the parent path.
+H001
+Tenancy guard
+tenancyId
+String
+Yes
+Tenancy held by the allocation guard.
+T001
+Tenancy guard
+active
+Boolean
+Yes
+Allocation guard state.
+true
+Request Messages
+{messageId}
+String
+Yes
+Document ID (path key).
+RM001
+Request Messages
+senderId
+String
+Yes
+Sender ID.
+U001
+Request Messages
+body
+String
+Yes
+Nonempty request message; up to 2000 characters.
+Please call on arrival.
+Request Messages
+createdAt
+Timestamp
+Yes
+Creation timestamp.
+2026-10-25 09:00
+In the stored data, the role value landlord identifies a Property Host, and the field boardingHouseId identifies a property, which is the same record that other collections reference as propertyId. 
+Table 4.5 lists each persisted field on its own row with its data type, whether it is required, a concise description, and an example value. Collection paths follow Table 4.4, timestamps use Firestore Timestamp values, and all Philippine peso amounts use whole-peso integers (Integer).
+System Interfaces
+Figures 4.8 to 4.11 present the interfaces of the evaluated build (version 1.0.22+22). Tenants navigate the application through Explore, Map, Services, Messages, and Profile, while Property Hosts, Service Providers, and Administrators use role-specific workspaces.
+    
+Figure 4.8. Login and Sign Up
+
+New users register a Tenant account on the Sign Up screen, while returning users sign in with their verified credentials on the Login screen to access their role workspace.
+    
+Figure 4.9. Explore Filters and Map View
+
+Guests and tenants filter boarding-house listings by budget, amenities, availability, and distance from RSU in Explore and inspect property pin locations on Google Maps.
+
+Figure 4.10. Listing Details
+
+Tenants review a propertyâ€™s verified permit badge, monthly rent, amenities, room configurations, and bed-space availability before messaging the host or scheduling a visit.
+    
+Figure 4.11. Offline Listing and Room View
+
+Previously opened listings, room capacities, and downloaded photos remain accessible when the device is offline, accompanied by an explicit offline status notice.
+Implementation Phase
+Coding Standards
+To maintain consistency, readability, and maintainability throughout the development of the Boarding House Finder application, the researchers followed a defined set of coding standards. These standards guided the organization of source code, naming of program elements, separation of application layers, and validation of inputs across the Flutter mobile client, Firebase Cloud Functions, and Laravel/Filament administrative workspace. The standards were applied continuously during each Agile iteration to support incremental delivery and reduce defects before testing.
+1. Programming Languages and Tooling
+The mobile application was developed using Dart and Flutter. Backend trusted workflows were implemented using JavaScript with Firebase Cloud Functions. The administrative panel was developed using PHP with Laravel and Filament. Static analysis and linting tools were used to enforce code quality, including Flutter Analyze with `flutter_lints`, Node.js linting for Cloud Functions, and PHPUnit for administrative module tests.
+2. Architectural Separation of Concerns
+The application followed a layered structure that separates user interface, business logic, and data access. User interface components were limited to presentation and user interaction. Controllers managed application state and coordinated feature workflows. Repository classes encapsulated Firebase Authentication, Cloud Firestore, and Firebase Storage operations. Domain models represented entities aligned with the project data dictionary and normalized schema. Business logic and remote service calls were kept outside widget trees to preserve maintainability and testability.
+
+3. Naming Conventions
+Consistent naming conventions were applied across modules. Class names used PascalCase (for example, `PropertyRepository` and `TenantServicesController`). Variables, methods, and functions used camelCase. File and folder names followed snake_case for Dart modules and descriptive lowercase naming for related feature directories. Boolean identifiers used clear prefixes such as `is`, `has`, or `can`. Constants used clear descriptive names and remained scoped to their feature modules. Collection and field names in Firestore followed the approved schema naming used in the project documentation.
+4. Feature-Based Module Organization
+Source code was organized by feature and role rather than by unrelated technical dumping areas. Mobile modules were grouped under authentication, tenant dashboard, landlord dashboard, service provider dashboard, messaging, payments, and personalization. Shared data access was centralized under repository layers. Cloud Functions were grouped by domain responsibility, such as rental lifecycle and public catalog operations. The administrative workspace followed Laravel service and Filament page conventions for moderation and verification tasks.
+
+5. Coding Practices and Readability
+Code was written in small, testable units corresponding to Agile sprint deliverables. Duplicate logic was reduced through reusable widgets, services, and repository methods. Comments were used only when necessary to clarify non-obvious intent. Error handling was implemented with clear user-facing messages and logged diagnostics where appropriate. Asynchronous operations involving authentication, database reads and writes, file uploads, and map services were handled with proper loading, success, empty, and error states.
+6. Input Validation and Security Practices
+Client-side validation was required before submitting data to backend services. Role-based access was enforced according to the four system actors: Student, Landlord, Administrator, and Service Provider. Sensitive operations such as listing approval, role applications, and verification workflows were restricted to authorized users and trusted backend processes. Firestore Security Rules and Cloud Functions were used to protect data integrity and prevent unauthorized writes. Secrets, API keys, and environment credentials were excluded from source control and configured through secure local or server environment settings.
+
+7. Version Control and Incremental Development
+Git was used for source version control. Changes were developed in incremental commits aligned with feature milestones. Each iteration focused on a coherent set of functions, such as authentication, boarding house discovery, OCR-assisted verification, tenancy workflows, or service request handling. Code changes were reviewed through automated checks, including static analysis and automated tests, before integration into the main development line.
+8. Testing Alignment
+Coding standards required that critical modules include corresponding automated tests where feasible. Mobile feature tests, Cloud Functions unit and emulator tests, and administrative feature tests were used to verify expected behavior. Testing was continuous within the Agile cycle and supported later evaluation under the ISO/IEC 25010 software quality characteristics of functionality, usability, reliability, and performance.
+Through these coding standards, the researchers ensured that the Boarding House Finder codebase remained structured, consistent, and aligned with the system architecture and database design defined in this study.
+
+Table 4.6. Composition of Modules / Breakdown of Application 
+Major Module
+Menus / Submodules
+Primary User
+Purpose
+Operations
+Account and Access
+Sign up; login; profile; role application
+Guest / Tenant / Admin
+Identity and reviewed access.
+Submit; read; review
+Discovery
+Explore; Map; filters; saved listings
+Guest / Tenant
+Compare public properties.
+Read; save
+Permit Review
+Upload; OCR; correction; review
+Host / Admin
+Review submitted information.
+Submit; review
+Host Inventory
+Properties; rooms; bed spaces
+Host
+Manage listings and capacity.
+Create; update; archive
+Messaging and Visits
+Inquiries; schedules; completion
+Tenant / Host
+Coordinate property visits.
+Send; respond; cancel
+Rentals and Tenancies
+Applications; offers; assignment
+Tenant / Host
+Allocate rooms and manage stays.
+Offer; accept; end
+Finance Records
+Rent ledger; receipts; settlement
+Host / Tenant
+Record external payments.
+Record; read; correct
+Water Services
+Providers; products; orders
+Tenant / Provider
+Coordinate water supply.
+Order; update
+Maintenance
+Issue form; photos; status history
+Tenant / Host / Admin
+Track accommodation concerns.
+Submit; update
+Feedback
+Reviews; reports
+Tenant / Admin
+Record feedback and complaints.
+Submit; review
+Assistant and Offline
+Housing chat; saved public copies
+Guest / Tenant
+Support discovery and continuity.
+Read; ask
+Administration
+Review queues; users; metrics; audits
+Admin
+Moderate and oversee operations.
+Review; update; read
+
+Table 4.6 summarizes the functions and principal users of the implemented mobile, cloud, and web administration modules. The table is a module overview, not the complete source-code inventory required for Appendix E.
+Testing Forms
+Tables 4.7â€“4.9 present different forms of evidence for build 1.0.22+22: eight described unit-test cases (Table 4.7), ten system-testing criteria (Table 4.8), and a scenario-to-evidence matrix (Table 4.9) linking selected user questionnaire indicators to related functions. The separate automated suites reportedly recorded 318 passing Flutter tests, 45 passing Cloud Functions tests, and 100 passing Laravel administration tests. These totals are not counts of the eight unit-test cases or the ten system-testing criteria. Original dated test logs and signed forms are needed in Appendix C to independently substantiate the reported outcomes.
+Table 4.7. Unit Testing Form
+Test Case No.
+Module / Feature
+Test Procedure
+Expected Result
+Actual Result / Status
+UT-01
+Permit parser
+Parse labeled permit text and invalid dates.
+Fields parse accurately or remain empty; invalid date order is flagged.
+Permit number, issue date, and expiry date parsed as expected; invalid dates rejected. Status: Passed.
+UT-02
+Listing filters
+Apply budget, RSU distance, and amenity filters.
+Only listings matching all selected criteria remain visible.
+Filtered catalog returned only properties within the selected budget, distance, and amenity set. Status: Passed.
+UT-03
+Room occupancy
+Evaluate free, reserved, and occupied bed slots.
+Room capacity and derived status labels (Available, Partially Filled, Full) agree.
+Slot counts and room availability badges updated accurately across whole-room and bed-space modes. 
+Status: Passed.
+UT-04
+Rent calculation
+Apply partial rent, advance payments, and a voided receipt.
+Tenancy ledger balances reflect only active receipts and preserve void history.
+Ledger recomputed remaining balances accurately after partial payment and receipt voiding. 
+Status: Passed.
+UT-05
+Visit timing
+Evaluate 14-day expiry and one-hour no-show boundaries.
+Visit requests transition according to state-specific timing rules.
+Expiry and no-show eligibility timestamps matched the configured Asia/Manila schedule rules. 
+Status: Passed.
+UT-06
+Water pricing
+Calculate container options, quantities, and delivery fees.
+Stored order total matches the selected items and delivery fee.
+Order summary and stored quote matched unit price times quantity plus delivery fee. Status: Passed.
+UT-07
+Role application
+Validate business name, contact number, and required fields.
+Incomplete or invalid role applications are blocked with clear messages.
+Form validation blocked missing fields and permitted valid host and provider submissions. Status: Passed.
+UT-08
+Assistant history
+Load distinct guest and authenticated user conversation scopes.
+Assistant chat history remains isolated within its own account scope.
+Guest and signed-in tenant histories loaded separately without cross-account leakage. Status: Passed.
+
+Table 4.7 records eight unit-test cases, UT-01 to UT-08, each marked Passed in the manuscript. These cases cover permit parsing, search filters, room occupancy, rent calculation, visit timing, water pricing, role-application validation, and assistant-history separation. The separate automated-suite totals of 318 Flutter, 45 Cloud Functions, and 100 Laravel tests should not be described as eight additional tests or as direct evidence that each UT case was individually signed.
+Table 4.8. System Testing Form
+
+System Attribute
+Verification Activity
+Pass/Fail Criteria
+Related questionnaire ratings (N = 26) or technical test evidence
+Status / Action
+Performance
+Measure screen loading, search filtering, and OCR extraction on the Infinix X6731 test device.
+Screens and filters respond promptly without freezing.
+Explore feed, map markers, and on-device ML Kit OCR responded within 1â€“3 seconds.  
+Favorable related questionnaire ratings; not signed task-based UAT
+Access control
+Attempt direct role elevation and unauthorized access to private Firestore records.
+Unauthorized reads and writes are denied by security rules.
+Firestore and Storage rules blocked non-owner edits and prevented client-side role elevation.
+Favorable related questionnaire ratings; not signed task-based UAT
+Rental consistency
+Submit competing rental offer acceptances for the same room or bed space.
+Only one valid allocation succeeds; competing attempt is rejected.
+Server transaction allocated the space once and returned an unavailable error to the second request.
+Supported by technical testing; not individually rated in questionnaire
+Finance integrity
+Record rent receipts, void an erroneous receipt, and finalize move-out settlement.
+No duplicate receipt is created; voided receipt is preserved in history and excluded from balance.
+Cloud Functions enforced idempotent receipt creation, recorded void reasons, and computed accurate settlement totals.
+Supported by technical testing; not individually rated in questionnaire
+Offline reliability
+Open listing online, enable airplane mode, force-stop and cold-launch app, then reconnect.
+Cached listing, rooms, and photos open offline; live actions stay disabled until reconnection.
+On Oct 25, 2026 (Infinix X6731, Android 14), 1 listing, 10 rooms, and 5 photos reopened after offline cold launch (13/13 checks passed).
+Favorable related questionnaire ratings; not signed task-based UAT
+Service routing
+Submit a drinking-water order and a host-directed maintenance request.
+Water order routes to the selected provider; maintenance routes to the property host.
+Water orders appeared in the provider workspace and maintenance requests appeared in the host workspace.
+Supported by technical testing; not individually rated in questionnaire
+Notifications
+Trigger order updates and scheduled rent reminders, then tap notifications.
+Notifications reach the target recipient and open the matching screen.
+FCM notifications and in-app inbox items routed recipients directly to the corresponding order or tenancy.
+Supported by technical testing; not individually rated in questionnaire
+External services
+Interrupt connectivity during map browsing, image upload, or housing assistant queries.
+Application displays a clear error state and allows safe retry without data corruption.
+Stream reconnection and assistant retry handlers surfaced clear offline/error notices and recovered on reconnect.
+Supported by technical testing; not individually rated in questionnaire
+Admin security
+Access the Laravel/Filament workspace with unauthorized and approved administrator accounts.
+Only verified administrator accounts can access review queues and submit decisions.
+EnsurePlatformAdmin middleware blocked non-admin accounts and logged all approved moderation actions in SQLite.
+Passed; 100 Laravel admin tests passed.
+Compatibility
+Run the mobile APK on Android 14 (Infinix X6731) and the admin workspace on Chrome and Edge.
+All role workflows render and function properly across target environments.
+Mobile interfaces and Filament admin tables functioned consistently across tested Android and desktop browsers.
+Passed; build 1.0.22+22 verified.
+
+Table 4.8 reports ten system-testing criteria as Passed, including data and security controls, rental allocation, financial integrity, offline behavior, service routing, notifications, administrator access, recovery, and device compatibility. The available Appendix C summary is not an itemized, dated, signed reproduction of these ten tests; the underlying execution records must be attached before the results can be independently verified.
+
+Table 4.9. User Acceptance Testing Form 
+UAT No.
+Role
+Scenario
+Hands-on weighted mean of related indicators (n = 26) 
+Result 
+UAT-01 
+Tenant
+Filter listings by budget, amenities, availability, and distance from RSU  
+User ratings: search and filtering (4.62); comparing options (4.65), N = 26 
+Accepted by users
+UAT-02
+Guest 
+View listings on the map and open listing details
+User ratings: listings clear (4.62); property details (4.46); verification information (4.58), N = 26 
+Accepted by users
+UAT-03 
+Tenant 
+Save a listing and ask the housing assistant
+UT-08 (Table 4.7); general user ratings of reliability (4.62 to 4.69) 
+Verified by testing; not rated individually 
+UAT-04
+Guest or Tenant 
+Reopen a previously viewed listing offline 
+Offline reliability, 13 of 13 assertions (Table 4.8, Appendix C.2)  
+Verified by testing; not rated individually 
+UAT-05 
+Tenant 
+Send an inquiry and request a visit 
+User ratings: works as expected (4.62); features work as intended (4.50); no unexpected problems (4.46), N = 26  
+Accepted by users
+UAT-06
+Host 
+Upload a permit and correct the OCR result 
+UT-01 (Table 4.7); access control (Table 4.8)  
+Verified by testing; not rated individually 
+UAT-07 
+Tenant 
+Order drinking water and submit a maintenance request 
+UT-06 (Table 4.7); service routing (Table 4.8) 
+Verified by testing; not rated individually 
+UAT-08
+Administrator
+Review a permit and record a decision 
+Admin security (Table 4.8); 100 Laravel tests 
+Verified by testing; not rated individually 
+Table 4.9 is a scenario-to-evidence matrix, not a set of individually signed hands-on user acceptance forms. UAT-01, UAT-02, and UAT-05 were interpreted favorably from related questionnaire indicators (N = 26), including responses from 13 demonstration-only participants. UAT-03, UAT-04, UAT-06, UAT-07, and UAT-08 refer instead to technical tests and were not individually rated in the questionnaire. Therefore, these rows should not be described as completed role-specific UAT. Task-based acceptance forms with tester names, roles, dates, and signatures remain to be supplied where applicable.
+Software Quality Evaluation (ISO/IEC 25010)
+The questionnaire involved 26 respondents who explored or viewed build 1.0.22+22 before submitting ratings: 13 personally explored the application and 13 viewed a demonstration (Table 4.10). The instrument contained 24 quality indicators covering four ISO/IEC 25010:2011 characteristicsâ€”Functional Suitability, Reliability, Usability, and Performance Efficiencyâ€”and one study-defined dimension, Trust and Information Credibility, plus five separate Overall Satisfaction indicators. The weighted mean for each questionnaire item was calculated as WM = Î£(f Ã— x) / N, where f is the frequency of a rating, x is its value from 1 to 5, and N = 26. Questionnaire ratings were not all obtained from hands-on task performance.
+Table 4.10. Respondent Groups and Selection Criteria
+Respondent Group
+Explore the app
+Demo Only
+Number of Respondents
+Students 
+10
+7
+17
+Boarding house owners 
+2
+3
+5
+Other exhibit visitors 
+0
+3
+3
+IT professionals 
+1
+0
+1
+Total
+13
+13
+26
+Instrument and Statistical Treatment: Respondents used or viewed build 1.0.22+22 and then completed the online Boarding House Finder App Evaluation form, which asked them to rate 24 quality indicators across four ISO/IEC 25010:2011 characteristics and one study-defined dimension (trust and information credibility). Each indicator was analyzed using the weighted mean WM = Î£(f Ã— x) / N, where f is the frequency of responses for rating x (1 to 5) and N = 26 is the total number of respondents. Table 4.11 shows the statistical range and verbal interpretation used. 
+Table 4.11. Rating Scale and Verbal Interpretation
+Scale Value
+Statistical Range
+Quality Equivalent
+5
+4.50 â€“ 5.00
+Excellent
+4
+3.50 â€“ 4.49
+Very Good
+3
+2.50 â€“ 3.49
+Good
+2
+1.50 â€“ 2.49
+Fair
+1
+1.00 â€“ 1.49
+Poor
+CHAPTER 5
+RESULTS, CONCLUSIONS, AND RECOMMENDATIONS
+For the software-quality evaluation, the researchers used four ISO/IEC 25010:2011 product-quality characteristics: Functional Suitability, Reliability, Usability, and Performance Efficiency (ISO/IEC, 2011). They also assessed Trust and Information Credibility as a separate, study-defined dimension concerned with the clarity and perceived credibility of listing information. This fifth dimension does not test technical security. Overall Satisfaction was reported separately from these five category or dimension ratings.
+A. Results
+1. System Development
+Boarding House Finder was developed as a Flutter/Dart Android application with Firebase backend services and a Laravel/Filament web administration workspace. Its role-specific modules for account access, discovery, permit review, host inventory, messaging and visits, rentals, finance, water services, maintenance, feedback, offline browsing, housing assistance, and administration are summarized in Table 4.6. Selected evaluated screens appear in Figures 4.8â€“4.11. Results against each of the six specific objectives are summarized in Table 5.8.
+2. Testing and Offline-Device Evaluation Results
+The manuscript records eight passing unit-test cases in Table 4.7, ten passing system-testing criteria in Table 4.8, and automated-suite totals of 318 passing Flutter tests, 45 passing Cloud Functions tests, and 100 passing Laravel administration tests. An offline-device test on October 25, 2026, also reportedly passed 13 of 13 assertions on an Infinix X6731 running Android 14. These represent different testing activities and denominators. Table 4.9 links selected scenarios to questionnaire ratings or technical checks; it is not a collection of signed individual UAT forms. The separate questionnaire included 26 respondents (13 personal explorers and 13 demonstration viewers). Original execution logs, device check sheets, and signed forms must accompany the summary in Appendix C for full traceability.
+
+3. ISO/IEC 25010:2011 Software-Quality Evaluation Results
+Twenty-six respondents completed the online Boarding House Finder App Evaluation form from October 21 to November 18, 2026: 17 students, five boarding-house owners, three other exhibit visitors, and one IT professional. Thirteen explored the application themselves and thirteen viewed a demonstration. Tables 5.1â€“5.4 report four evaluated ISO/IEC 25010:2011 characteristics; Table 5.5 reports the study-defined Trust and Information Credibility dimension; Table 5.6 reports Overall Satisfaction separately. These are perceived questionnaire ratings and should not be interpreted as a formal technical security audit.
+Table 5.1. Evaluation Results for Functional Suitability
+Functional Suitability Indicators
+Weighted Mean
+Verbal Interpretation
+1. The application provides useful features for finding boarding houses.
+4.50  
+Excellent 
+2. The boarding house listings are presented clearly.
+4.62  
+Excellent 
+3. The rental prices and property details are easy to understand.
+4.46  
+Very Good  
+4. The search and filtering features help users find suitable accommodations.
+4.62 
+Excellent 
+5. The application provides useful information for comparing boarding house options.
+4.65 
+Excellent 
+6. The available features work according to their intended purpose.
+4.50 
+Excellent 
+Category Weighted Mean
+4.56 
+Excellent 
+Table 5.1 shows that the 26 respondents rated the applicationâ€™s Functional Suitability with a category weighted mean of 4.56 (Excellent). Information for comparing boarding house options received the highest rating (4.65, Excellent), while the clarity of rental prices and property details received the lowest (4.46, Very Good). These results suggest that respondents found the search, filtering, and listing features useful for finding and comparing boarding houses. 
+Table 5.2. Evaluation Results for Reliability
+Reliability Indicators
+Weighted Mean
+Verbal Interpretation
+1. The application works as expected when I use its available features.
+4.62   
+Excellent 
+2. The application behaves consistently during use.
+4.69 
+Excellent 
+3. The information displayed is presented clearly and consistently.
+4.62  
+Excellent 
+4. I can navigate the application without encountering unexpected problems.
+4.46  
+Very Good 
+Category Weighted Mean
+4.60  
+Excellent 
+Table 5.2 shows that the 26 respondents rated the applicationâ€™s Reliability with a category weighted mean of 4.60 (Excellent). Consistent behavior during use received the highest rating (4.69, Excellent), while navigating the application without unexpected problems received the lowest (4.46, Very Good). 
+Table 5.3. Evaluation Results for Usability
+Usability Indicators
+Weighted Mean
+Verbal Interpretation
+1. The application is easy to learn and use.
+4.46 
+Very Good
+2. The navigation and menus are easy to understand.
+4.50 
+Excellent
+3. The buttons, icons, and labels are clear.
+4.50 
+Excellent
+4. The text and property information are easy to read.
+4.50 
+Excellent
+5. The overall layout and design are organized.
+4.65  
+Excellent
+6. I can find the information I need without unnecessary difficulty.
+4.42 
+Very Good
+Category Weighted Mean
+4.51 
+Excellent
+Table 5.3 shows that the 26 respondents rated the applicationâ€™s Usability with a category weighted mean of 4.51 (Excellent). The organized layout and design received the highest rating (4.65, Excellent), while finding needed information without unnecessary difficulty received the lowest (4.42, Very Good). Ease of learning and use also rated Very Good (4.46), which indicates that navigation and onboarding can still be improved. 
+Table 5.4. Evaluation Results for Performance Efficiency
+Performance Efficiency Indicators
+Weighted Mean
+Verbal Interpretation
+1. The application opens and loads within a reasonable time.
+4.58 
+Excellent
+2. The available screens respond promptly to user actions.
+4.46 
+Very Good
+3. The application performs its tasks without unnecessary delays.
+4.50 
+Excellent
+4. The application remains responsive while I explore its available features.
+4.54 
+Excellent
+Category Weighted Mean
+4.52 
+Excellent
+
+Table 5.4 shows that the 26 respondents rated the applicationâ€™s Performance Efficiency with a category weighted mean of 4.52 (Excellent). Loading time received the highest rating (4.58, Excellent), while screen response to user actions received the lowest (4.46, Very Good). 
+Table 5.5. Evaluation Results for Trust and Information Credibility
+Trust and Information Credibility Indicators
+Weighted Mean
+Verbal Interpretation
+1. The application presents boarding house information in an understandable manner.
+4.62 
+Excellent
+2. The available property details help users assess whether a listing is suitable.
+4.50  
+Excellent
+3. Verification information, when provided, helps users assess the credibility of a listing.
+4.58  
+Excellent
+4. The application communicates its purpose and available housing information clearly.
+4.58 
+Excellent
+Category Weighted Mean
+4.57  
+Excellent
+Table 5.5 shows that respondents rated the study-defined Trust and Information Credibility dimension at 4.57 (Excellent). The highest indicator concerned understandable presentation of boarding-house information (4.62), and the lowest concerned the usefulness of property details for assessing a listing (4.50). These indicators reflect respondentsâ€™ perceptions of information clarity and credibility, not penetration-testing findings or proof that a listed property is safe. Technical access-control criteria were separately reported in Table 4.8; no independent security audit is documented.
+Table 5.6. Evaluation Results for Overall Satisfaction
+Overall Satisfaction Indicators 
+Weighted Mean 
+Verbal Interpretation 
+Overall, I am satisfied with the application.
+4.65
+Excellent
+The application is useful for students searching for boarding houses.
+4.46
+Very Good
+The application addresses a relevant housing search need in Odiongan.
+4.65
+Excellent
+II would consider using the application when looking for accommodation.
+4.54
+Excellent
+I would recommend the application to other students who need housing information.
+4.73
+Excellent
+Overall Weighted Mean
+4.61
+Excellent
+
+Table 5.6 reports a separate Overall Satisfaction mean of 4.61 (Excellent) across five satisfaction statements. The highest-rated statement concerned recommending the application to other students (4.73); the lowest concerned its usefulness for students searching for boarding houses (4.46). This satisfaction mean is not one of the five category or dimension means used to report the software-quality summary in Table 5.7.
+
+
+
+
+
+Table 5.7. Summary of Software-Quality Characteristics and Trust Dimension
+Evaluated characteristic or study-defined dimension
+Weighted Mean
+Verbal Interpretation
+Functional Suitability
+4.56 
+Excellent
+Reliability
+4.60 
+Excellent
+Usability
+4.51 
+Excellent
+Performance Efficiency
+4.52 
+Excellent
+Trust and Information Credibility 
+4.57 
+Excellent
+Overall Weighted Mean
+4.55 
+Excellent
+Note. Functional Suitability, Reliability, Usability, and Performance Efficiency are ISO/IEC 25010:2011 characteristics. Trust and Information Credibility is a study-defined dimension, not an ISO/IEC 25010:2011 characteristic or technical security measure.
+Table 5.7 summarizes the four evaluated ISO/IEC 25010:2011 characteristics and the additional study-defined dimension. Reliability received the highest category mean (4.60), followed by Trust and Information Credibility (4.57), Functional Suitability (4.56), Performance Efficiency (4.52), and Usability (4.51).
+The arithmetic mean of the five reported category or dimension means is (4.56 + 4.60 + 4.51 + 4.52 + 4.57) / 5 = 4.552, which rounds to the reported summary of 4.55 (Excellent). An item-weighted average of the 24 displayed item means also rounds to 4.55. The exact aggregation method should be confirmed against the original response tally. Overall Satisfaction (4.61; Table 5.6) is separate and is not included in the reported 4.55.
+Table 5.8. Summary of Specific Objectives, Results, and Supporting Evidence 
+Specific objective 
+Result 
+Supporting evidence 
+1. Search, map, save listings, assistant, and offline access for Guests and Tenants 
+Implemented. Listings can be filtered by budget, amenities, availability, and distance from RSU, viewed on Google Maps, saved, and queried through the housing assistant. Previously viewed listings reopen offline. 
+Figures 4.9â€“4.11; UT-02 and UT-08 (Table 4.7); offline system criterion (Table 4.8); search/filter item (Table 5.1). Source device log still required in Appendix C.
+2. Messaging, visits, rental applications, offers, and tenancy records 
+
+
+
+Implemented. Inquiry messaging, visit scheduling, rental applications, host offers, and tenancy ledgers with receipts, deposits, and move-out settlements. 
+UT-03â€“UT-05 (Table 4.7); rental allocation, finance, and notification criteria (Table 4.8); 45 Cloud Functions tests reported.
+3. Host property management and OCR-assisted permit submission 
+Implemented. Hosts manage properties, rooms, and bed spaces, and submit permits with on-device OCR for administrator review. 
+UT-01, UT-03, and UT-07 (Table 4.7); access control (Table 4.8); module summary (Table 4.6).
+4. Water orders and maintenance requests 
+Implemented. Tenants order water from approved providers and submit maintenance requests with photos. 
+UT-06 (Table 4.7); service routing and notification criteria (Table 4.8).
+5. Web administration workspace 
+Implemented. Administrators review role applications, listings, permits, providers, and reports, with audit logging of moderation actions. 
+Administrator-access criterion (Table 4.8); 100 Laravel administration tests reported.
+6. ISO/IEC 25010:2011 evaluation 
+Completed with 26 respondents. Overall weighted mean 4.55 (Excellent). 
+Tables 5.1â€“5.7; Table 4.10 (26 respondents: 13 explored, 13 demonstration only).
+
+As Table 5.8 shows, the six specific objectives have corresponding implemented features or evaluation results and identified sources of supporting evidence. Objectives 1â€“5 are supported by the listed software modules and the recorded unit/system testing outcomes; Objective 6 is supported by the questionnaire ratings from 26 respondents. The questionnaire is strongest as evidence of respondentsâ€™ perceptions of discovery-related features, while host, provider, and administrator workflows rely primarily on technical testing. Original signed test reports, offline-device records, and role-specific task acceptance forms are not yet reproduced in Appendix C and should be attached before claiming that all testing evidence is complete.  
+B. Conclusion
+Based on the objectives of the study and the results of system development, testing, and evaluation, the researchers concluded that the general objective of developing a mobile application for housing discovery and tenancy coordination in Odiongan, Romblon, was achieved. Specifically, the researchers concluded that:
+The researchers concluded that the application provides Guests and Tenants with features for searching, mapping, saving, and filtering boarding-house listings based on budget, amenities, availability, and distance from Romblon State University. It also allows users to view property locations through Google Maps, consult the housing assistant, and reopen previously viewed listings while offline. The offline functionality passed all thirteen (13) device assertions.
+The researchers concluded that the application supports tenancy coordination through inquiry messaging, visit scheduling, rental applications, host offers, and tenancy records. The tenancy records include financial information such as receipts, deposits, and move-out settlements. These functions were verified through unit and system testing.
+The researchers concluded that the Property Host features allow hosts to manage their properties, rooms, and bed spaces and submit business permits through on-device Optical Character Recognition (OCR) for administrator review. These functions were verified through unit and system testing and were not separately rated by Property Hosts in the user evaluation.
+The researchers concluded that the application allows Tenants to order drinking water from approved Service Providers and submit maintenance requests with photographs to their Property Hosts. These functions were verified through unit and system testing.
+The researchers concluded that the web administration workspace enables Administrators to review role applications, property listings, business permits, service providers, and reports, while maintaining audit logs of moderation actions. These administrative functions were verified through system testing and automated tests.
+For the sixth objective, the four evaluated ISO/IEC 25010:2011 characteristics and the study-defined Trust and Information Credibility dimension produced a reported overall quality-summary mean of 4.55 (Excellent). The component means were Functional Suitability (4.56), Reliability (4.60), Usability (4.51), Performance Efficiency (4.52), and Trust and Information Credibility (4.57). Overall Satisfaction was measured separately at 4.61. The evaluation covered 26 respondents: 13 who explored the app and 13 who viewed a demonstration. The ratings represent respondent perceptions; no independent technical security audit was conducted.
+C. Recommendations
+Based on the results and conclusions of the study, the researchers recommend the following improvements and future developments:
+Improve the application's navigation and onboarding by providing clearer menus, a brief in-app tutorial, and more direct access to listing details. This is recommended because finding needed information (4.42) and ease of learning (4.46) received the lowest ratings among the usability indicators.
+Improve the presentation of rental prices and property details by providing a standardized breakdown of rental fees, deposits, inclusions, and other applicable charges for each listing. This is recommended because the clarity of rental prices and property details received a weighted mean of 4.46, the lowest indicator under Functional Suitability.
+Optimize screen response times, particularly when users browse property listings and maps. This is recommended because screen response received a weighted mean of 4.46, the lowest-rated indicator under Performance Efficiency.
+Before wider deployment, conduct an independent security assessment and a review of compliance with Republic Act No. 10173 (Data Privacy Act of 2012). The study reports access-control test criteria but does not document a formal security audit.
+Conduct a larger and more comprehensive evaluation involving additional respondents, more IT professionals, and hands-on application use by all participants. Separate evaluations should also be conducted with Property Hosts, Service Providers, and Administrators to obtain feedback specific to their respective functions.
+Establish coordination with the Odiongan Business Permits and Licensing Office to explore the possibility of cross-checking submitted business permits against official municipal records. This could help strengthen the verification process for registered Property Hosts and Service Providers.
+Expand the housing-related services by completing and activating laundry-service functionality and considering additional services such as room cleaning. A separate provider-based repair service may also be developed in the future. These proposed services should be distinguished from the existing maintenance-request feature, which already allows Tenants to report maintenance concerns to their Property Hosts. The researchers also recommend exploring e-wallet payment integration, such as GCash and Maya, to support the recording of rental payments and refunds in the tenancy ledger.
+Enhance location-based features by adding in-app turn-by-turn navigation and selectable reference landmarks. The researchers also recommend developing an iOS version and conducting compatibility testing on a wider range of Android and iOS devices.
+Recommend to Romblon State University and the local government of Odiongan the possible pilot implementation of the application as an official reference platform for student boarding-house information, subject to further evaluation, coordination, and approval by the concerned institutions.
+
+
+
+
+REFERENCES
+Batara, O. A., & Orpia, C. B. (2022). Studentsâ€™ satisfaction on housing services: Basis of management plan in the new normal environment. Journal of Education Review Provision, 2(1), 12â€“22. https://doi.org/10.55885/jerp.v2i1.144
+Beck, K., Beedle, M., van Bennekum, A., Cockburn, A., Cunningham, W., Fowler, M., Grenning, J., Highsmith, J., Hunt, A., Jeffries, R., Kern, J., Marick, B., Martin, R. C., Mellor, S., Schwaber, K., Sutherland, J., & Thomas, D. (2001). Principles behind the Agile Manifesto. https://agilemanifesto.org/principles.html
+Brilliantes, R. A., Aga, N. B., Tipace, F. C., Adegue, C. A., Perez, M. P., Aya-ay, A. M., & Sagarino, E. V. (2012). The living conditions of university students in boarding houses and dormitories in Davao City, Philippines. IAMURE International Journal of Social Sciences, 1(1), 66â€“85. https://doi.org/10.7718/ijss.v1i1.5
+Bustillo, R. G., & Batistis, B. G. (2016). Boarding house locator and student monitoring system in Naval, Biliran Province, Philippines. International Journal of Engineering Sciences & Research Technology, 5(8), 468â€“480. https://doi.org/10.5281/zenodo.60089
+Cutter, M., & Manduchi, R. (2017). Improving the accessibility of mobile OCR apps via interactive modalities. ACM Transactions on Accessible Computing, 10(4), Article 11. https://doi.org/10.1145/3075300
+Davis, F. D. (1989). Perceived usefulness, perceived ease of use, and user acceptance of information technology. MIS Quarterly, 13(3), 319â€“340. https://doi.org/10.2307/249008
+Delgosha, M. S., & Hajiheydari, N. (2020). On-demand service platforms pro/anti adoption cognition: Examining the context-specific reasons. Journal of Business Research, 121, 180â€“194. https://doi.org/10.1016/j.jbusres.2020.08.031
+Fowler, M. (2024, January 18). Continuous integration. https://martinfowler.com/articles/continuousIntegration.html
+Google. (2024, July 10). Text recognition v2. Google for Developers. https://developers.google.com/ml-kit/vision/text-recognition/v2
+Google. (n.d.-a). Cloud Firestore data model. Firebase. Retrieved November 7, 2026, from https://firebase.google.com/docs/firestore/data-model
+Google. (n.d.-b). Gemini API using Firebase AI Logic. Firebase. Retrieved November 7, 2026, from https://firebase.google.com/docs/ai-logic
+ISO/IEC. (2011). Systems and software engineeringâ€”Systems and software quality requirements and evaluation (SQuaRE)â€”System and software quality models (ISO/IEC Standard No. 25010:2011). https://www.iso.org/standard/35733.html
+Li, D.-L., Lee, S.-K., & Liu, Y.-T. (2025). Printed document layout analysis and optical character recognition system based on deep learning. Scientific Reports, 15, Article 23761. https://doi.org/10.1038/s41598-025-07439-y
+Malana, M. L., & Javier, B. S. (2020). Physical, social and economic conditions of off-campus student residences: A home away from home? International Journal of Scientific & Technology Research, 9(4), 2718â€“2722. https://www.ijstr.org/final-print/apr2020/Physical-Social-And-Economic-Conditions-Of-Off-campus-Student-Residences-A-Home-Away-From-Home.pdf
+Nobis, M. L., Jr. (2022). Status of studentsâ€™ boarding houses in the University of Eastern Philippines, Laoang Campus. Asian Journal of Research in Education and Social Sciences, 4(1), 113â€“126. https://doi.org/10.55057/ajress.2022.4.1.11
+Pernate, W. J. A., Rosales, D. R. E., Aya-ay, L. A. S., & Artigas, A. L. (2025). BH Niyo App: A smart mobile solution for boarding house room rentals in Ormoc City. Business, Education, Social Sciences, and Technology, 1(2), 83â€“90. https://doi.org/10.69478/BEST2025v1n2a013
+Prasetyo, S. E., Utomo, A. B., & Hudallah, N. (2020). Implementation of Google Maps API 3 with Haversine algorithm in the development of geographic information system boarding house finder. In Proceedings of the 7th Engineering International Conference on Education, Concept and Application on Green Technology (EIC 2018) (pp. 227â€“233). SciTePress. https://doi.org/10.5220/0009008902270233
+Purwanti, & Nazelliana, D. (2021). Aplikasi web service berbasis Android untuk pencarian kost lingkungan kampus Universitas Indraprasta PGRI. Jurnal Informatika Universitas Pamulang, 6(1), 163â€“168. https://doi.org/10.32493/informatika.v6i1.9711
+Republic Act No. 10173. (2012). Data Privacy Act of 2012, 108 Official Gazette 5168. https://elibrary.judiciary.gov.ph/thebookshelf/showdocs/2/50253
+Schwaber, K., & Sutherland, J. (2020). The Scrum guide: The definitive guide to Scrum: The rules of the game. https://scrumguides.org/docs/scrumguide/v2020/2020-Scrum-Guide-US.pdf
+Stiglitz, J. E. (1987). The causes and consequences of the dependence of quality on price. Journal of Economic Literature, 25(1), 1â€“48. https://www.jstor.org/stable/2726189
+Titi, S. M., Soebandi, & Tendean, S. (2021). Aplikasi manajemen rumah kost Thoriq berbasis Android. MASITIKA, 6, 1â€“10. https://journal.widyadharma.ac.id/index.php/masitika/article/view/1633
+Valderama, J. S., & Villanueva, J. M. (2013). Conditions of the nearby boarding houses of a state university in the Northern Philippines: A benchmark study. IAMURE International Journal of Business and Management, 5(1). https://doi.org/10.7718/iamure.ijbm.v5i1.477
+Venkatesh, V., & Davis, F. D. (2000). A theoretical extension of the technology acceptance model: Four longitudinal field studies. Management Science, 46(2), 186â€“204. https://doi.org/10.1287/mnsc.46.2.186.11926
+APPENDICES
+The appendices contain the plagiarism and grammarian sections, a testing-record summary and blank testing form, the user manual, a program-module listing, and the researchersâ€™ curriculum vitae. Supporting records that have not yet been attached must be verified against the projectâ€™s original files before submission.
+
+BH Finder
+
+
+A. PLAGIARISM RESULT  
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+B. GRAMMARIAN CERTIFICATE
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+C. User Manual
+Application Name: BH Finder
+Full Title: Boarding House Finder: A Mobile Application for Safe and Verified Tenancy in Odiongan, Romblon
+Software Version: 1.0.22+22
+Date of Release: November 2026
+Prepared By: Roberto Cortez Jr., BJ Stephen Falculan, and Charles Lawrence Gregorio
+
+
+
+
+
+
+
+
+D.1 Table of Contents
+System Introduction and Overview . . .  . . . . . . . . . . . . . . . . . . . . . . . . . . . . . D-2
+System Specifications and Requirements . . . . . . . . . . . . . . . . . . . . . . . . . . ..D-3
+General Account Initialization Procedures . . . . . .  . . .. . . . . . . . . . . . . . . . . . D-4
+Student (Tenant) User Operations .  .. . . . . . . . . . . . . . . . . . . . . . . . . . . . . . ..D-5
+Property Host (Landlord) Operations . .. . .. . . . . . . . . . . . . . . . . . . . . . . . . . . D-6
+Service Provider Operations ... . . . . .. . . . . . . . . . . . . . . . . . . . . . . . . .. . . . . .D-7
+System Administrator Operations (Web ManagementPanel) . . . . . . . . .. . . . D-8
+
+D.2 System Introduction and Overview
+The Boarding House Finder (BH Finder) application serves as a mobile platform designed for discovery and tenancy coordination within Odiongan, Romblon. It facilitates the discovery of verified student accommodations near Romblon State University (RSU), streamlines communication between tenants and property hosts, schedules physical property inspections, handles rental agreements, and routes supplementary services including maintenance and water provision.
+The system comprises four primary user role designations, outlined in Table D.1 along with their respective deployment environments and operational scopes.
+Table D.1. User Role Operational Matrix
+User Role
+Deployment Platform
+Primary Functional Scope
+Student (Tenant)
+Mobile Application
+Accommodations search, inquiry dispatch, visit scheduling, rental application submission, and service request tracking.
+Property Host (Landlord)
+Mobile Application
+Property inventory cataloging, permit verification processing, room capacity management, and tenant communication.
+Service Provider
+Mobile Application
+Product and service catalog maintenance, order fulfillment processing, and status tracking.
+Administrator
+Web Management Panel
+Permit authentication, listing validation, role application moderation, and system monitoring.
+D.3 System Specifications and Requirements
+Execution of the Boarding House Finder platform requires compliance with the minimum environment specifications defined herein.
+Mobile Client Specifications
+Operating System: Android 7.0 (API Level 24) or higher, consistent with the evaluated release requirements stated in Chapter 3.
+Hardware Requirements: A compatible Android device with sufficient memory and local storage for the application and downloaded listing photographs; the minimum hardware figures should be confirmed against release-build testing.
+Network Connectivity: Active Cellular Data or Wi-Fi interface (offline caching enabled for selected read operations).
+Peripheral Permissions: Fine Location Services (GPS), Camera API access, and Internal Storage Read/Write access.
+Web Administration Panel Specifications
+Supported Browsers: Chromium-based web browsers (Google Chrome v100+, Microsoft Edge v100+) or Mozilla Firefox v100+.
+Authentication: Validated Administrator credentials registered in the database authentication table.
+D.4 General Account Initialization Procedures
+D.4.1 User Welcome Interface
+Initiate the application binary on the mobile device.
+Navigate through initial onboarding information sequences or select the skip directive.
+Select the desired action path: Account Registration, Authentication, or Guest Access Mode.
+
+Figure D.1. Welcome and Account Choice Screen
+D.4.2 Account Registration Procedure
+Select the registration action from the primary welcome screen.
+Populate the user attributes form, specifying Full Name, Electronic Mail Address, Contact Telephone Number (+63 format), and Account Security Password.
+Execute form submission to register the record in Firebase Authentication.
+Complete electronic mail verification by accessing the verification URL dispatched to the designated address.
+Upon successful verification, the account is granted default Student (Tenant) system privileges.
+
+Figure D.2. User Registration Form
+D.4.3 User Authentication Procedure
+Select the login prompt from the primary welcome interface.
+Input registered authentication credentials (Email Address and Security Password).
+Dispatch authentication request to retrieve session tokens.
+In cases of lost credentials, invoke the password reset routine to receive a password reset link via electronic mail.
+
+Figure D.3. User Authentication Interface
+D.5 Student (Tenant) Operations Guide
+The Student interface is organized into five primary navigation components: Explore, Map, Services, Messages, and Profile. Operations available within these modules are described in the subsequent subsections.
+D.5.1 Accommodations Discovery and Filtering
+Access the Explore tab to retrieve the public catalog of boarding house listings.
+Enter search keywords into the query field to filter listings by name or location attributes.
+Open the Filter dialog to constrain listing results by parameters including monthly budget range, proximity to Romblon State University (RSU), permit verification status, and specific property amenities.
+Select an individual listing record to open the Detailed Property View.
+
+Figure D.4. Student Accommodations Discovery Feed
+D.5.2 Geospatial Map Discovery
+Switch to the Map navigation tab to load interactive geospatial data via Google Maps API.
+Grant device location permissions to position the map user center relative to RSU Main Campus.
+Select property pin markers to display basic summary cards, and tap summary cards to transition to detailed listing views.
+
+Figure D.5. Interactive Geospatial Map View
+D.5.3 Inquiry Dispatch and Visit Scheduling
+From a listing detail view, select the Bookmark action to add the property to local saved records.
+Select the Inquiry action to initialize a direct messaging channel with the Property Host.
+Select the Request Visit action to specify a proposed date and time slot for property inspection within host-defined visiting windows.
+
+Figure D.6. Detailed Accommodations Specifications
+D.5.4 Rental Application Submission Workflow
+Step 1 (Personal Data): Verify applicant full name, gender, phone number, permanent address, and birth date attributes.
+Step 2 (Emergency Contacts): Input primary contact name, relationship, telephone number, and postal address.
+Step 3 (Tenancy Parameters): Select target move-in date and review selected room configuration pricing.
+Step 4 (Validation & Submission): Review summary of application parameters and execute final submission for host review.
+
+Figure D.7. Multi-Step Rental Application Form
+D.5.5 Support Services Coordination (Water and Maintenance)
+Maintenance Requests: Open the Services tab, select Maintenance Request, describe the accommodation problem, upload descriptive photos via device camera or storage, and submit the issue record to the property host.
+Water Order Processing: Select Water Services, choose an active service provider, select product volume/container options, confirm delivery destination and scheduled fulfillment window, and confirm the order quote.
+
+Figure D.9. Support Services (Water & Maintenance)
+D.6 Property Host (Landlord) Operations Guide
+Users approved for Property Host role privileges access host management tools divided into Dashboard, Rooms, Tenants, Messages, and Profile navigation modules.
+D.6.1 Permit Upload and Optical Character Recognition (OCR) Review
+1. Sign in with an approved Property Host account. Open the Property Host workspace and navigate to the permit-submission function for the registered property.
+2. Use the available camera or image-selection option to capture or select a clear, complete photograph of the municipal business permit. Ensure that the permit number, issue date, and expiry date are readable.
+3. Allow the application to process the selected image using on-device Google ML Kit text recognition. Review the automatically extracted permit number, issue date, and expiry date shown in the editable details fields.
+4. Correct any incorrectly recognized values or manually complete missing fields. Check that the permit dates are in the correct order, then submit the image and corrected details for administrator review. This submission does not itself establish official municipal verification.
+Figure D.10. Property Host Business-Permit Upload and OCR-Extracted Details Review
+D.6.2 Property and Room Inventory Management
+Initialize Property Creation: Enter property name, address, latitude/longitude coordinates, and general descriptions.
+Media Attachment: Upload high-resolution photographs representing structural exteriors and interior common areas.
+Room and Capacity Definition: Specify individual room types (Single, Shared, Studio), monthly rent rates, deposit requirements, total bed space capacity, and current available slots.
+Submit listing payload for administrator moderation and public publishing approval.
+D.7 Service Provider Operations Guide
+Commercial Service Providers access product management, order processing, and communication channels to fulfill student service requests.
+D.7.1 Catalog and Order Management
+Catalog Maintenance: Define commercial service offerings, container volumes (e.g., 5-gallon purified water containers), unit pricing, delivery surcharges, and current inventory stock status.
+Order Processing: Monitor inbound order queues, accept pending orders, update delivery status attributes (Pending, Out for Delivery, Delivered), and confirm receipt of payment upon fulfillment.
+D.8 System Administrator Operations Guide (Web Management Panel)
+System Administrators access the web administration workspace built on Laravel and Filament to perform moderation, auditing, and administrative governance tasks.
+D.8.1 Verification Queues and Moderation Procedures
+Role Application Moderation: Review pending host and service provider role requests, inspect submitted identification and business credentials, and approve or reject role status modifications.
+Business Permit Audit: Inspect OCR-parsed business permit fields against uploaded document images, correct discrepancies, and assign Verified Permit status badges.
+Listing Approval: Review newly submitted accommodation listings for compliance with safety standards and descriptive accuracy prior to granting public visibility.
+System Auditing: Access audit logs tracking administrative decisions and system-wide metrics.
+
+Figure D.12. Web Moderation and Audit Queues
+
+
+
+D. PROGRAM LISTING
+This appendix presents the program listing of the Boarding House Finder application. The listing identifies the major source modules developed for the system, including the Flutter mobile client, Firebase Cloud Functions, and the Laravel/Filament administrative workspace. Only the principal program units are included to show the organization of the implemented source code. The complete source files are stored in the project directories lib/, functions/, and admin/.
+1 Mobile Application Programs (Flutter / Dart)
+Program / Module
+File Location
+Description
+Application Entry Point
+lib/main.dart
+Initializes the Flutter application, Firebase services, and root routing.
+Authentication Repository
+lib/data/repository/authentication_repository/authentication_repository.dart
+Handles user registration, login, session management, and account access.
+User Repository
+lib/data/repository/user_repository/user_repository.dart
+Manages user profile records and role-related account data.
+Property Repository
+lib/data/repository/property_repository/property_repository.dart
+Creates, reads, updates, and retrieves boarding house property listings.
+Permit Repository
+lib/data/repository/permit_repository/permit_repository.dart
+Stores and retrieves business permit submissions for verification.
+Messaging Repository
+lib/data/repository/messaging_repository/messaging_repository.dart
+Manages inquiry conversations and rental-related communication records.
+Service Request Repository
+lib/data/repository/service_request_repository/service_request_repository.dart
+Handles maintenance and marketplace service request transactions.
+Role Application Repository
+lib/data/repository/role_application_repository.dart
+Submits and tracks applications for Property Host and Service Provider roles.
+Offline Listing Repository
+lib/data/repository/offline_listing_repository.dart
+Supports offline persistence of selected listing information.
+Login Controller
+lib/features/authentication/controllers/login_controller.dart
+Controls the login workflow and authentication validation.
+Signup Controller
+lib/features/authentication/controllers/signup_controller.dart
+Controls account registration and related onboarding steps.
+Login Screen
+lib/features/authentication/screens/login/login_screen.dart
+Provides the user interface for signing in to the application.
+Signup Screen
+lib/features/authentication/screens/signup/signup_screen.dart
+Provides the user interface for creating a new account.
+Tenant Dashboard Controller
+lib/features/dashboard/tenant/controllers/tenant_dashboard_controller.dart
+Manages student home-screen state, navigation, and discovery actions.
+Tenant Explore Tab
+lib/features/dashboard/tenant/screens/home/widgets/tenant_explore_tab.dart
+Displays boarding house listings in list-based discovery view.
+Tenant Map Tab
+lib/features/dashboard/tenant/screens/home/widgets/tenant_map_tab.dart
+Displays map-based boarding house discovery near Romblon State University.
+Listing Detail Screen
+lib/features/dashboard/tenant/screens/listing_detail/tenant_listing_detail_screen.dart
+Shows detailed property, room, and verification information.
+Water Order Screen
+lib/features/dashboard/tenant/screens/services/tenant_water_order_screen.dart
+Allows tenants to place and manage water service orders.
+Maintenance Form Screen
+lib/features/dashboard/tenant/screens/services/tenant_maintenance_form_screen.dart
+Captures maintenance service requests from tenants.
+Landlord Property Overview
+lib/features/dashboard/landlord/screens/home/widgets/landlord_property_overview.dart
+Presents property management summary for landlords.
+Add Property Screens
+lib/features/dashboard/landlord/screens/add_property/
+Guides landlords through boarding house listing creation.
+Permit Upload Screen
+lib/features/verification/screens/permit_upload_screen.dart
+Captures business permit images for OCR-assisted review.
+Business Permit Model
+lib/features/verification/models/business_permit_model.dart
+Represents extracted and stored permit verification data.
+Provider Services Controller
+lib/features/dashboard/provider/controllers/provider_services_controller.dart
+Manages service provider offerings and marketplace services.
+Provider Job Detail Screen
+lib/features/dashboard/provider/screens/provider_job_detail_screen.dart
+Displays assigned service jobs and status updates.
+Messaging Controller
+lib/features/messaging/controllers/messaging_controller.dart
+Coordinates inquiry messaging and rental communication flows.
+Rental Application Flow
+lib/features/messaging/screens/rental_application/rental_application_flow.dart
+Supports rental application and tenancy-related request processing.
+Role Application Screen
+lib/personalization/screens/profile/role_application_screen.dart
+Allows users to apply for elevated platform roles.
+Notification Settings Screen
+lib/personalization/screens/notification/notification_settings_screen.dart
+Manages user notification preferences.
+
+2 Cloud Functions Programs (Firebase / JavaScript)
+Program / Module
+File Location
+Description
+Functions Entry Point
+functions/index.js
+Registers and exports trusted Cloud Function endpoints.
+Accounts Module
+functions/accounts.js
+Supports trusted account-related backend operations.
+Property Lifecycle
+functions/rental/property_lifecycle.js
+Manages listing and rental lifecycle state transitions.
+Accept Offer
+functions/rental/accept_offer.js
+Processes rental offer acceptance under trusted rules.
+Activate Move-Ins
+functions/rental/activate_move_ins.js
+Activates tenancy move-in records.
+Visit Schedule
+functions/visit_schedule.js
+Handles boarding house visit scheduling workflows.
+Start Inquiry
+functions/messaging/start_inquiry.js
+Initializes tenant-to-landlord inquiry conversations.
+Public Catalog
+functions/public_catalog.js
+Serves approved public listing catalog data.
+Permit Projection
+functions/permit_projection.js
+Projects permit verification status for listings.
+Listing Reviews
+functions/listing_reviews.js
+Processes listing review-related backend operations.
+Host Finance
+functions/host_finance.js
+Supports trusted host payment and ledger operations.
+Platform Controls
+functions/platform_controls.js
+Enforces platform-level administrative controls.
+Device Delivery Notifications
+functions/notifications/device_delivery.js
+Delivers push notifications to registered devices.
+Rent Reminders
+functions/notifications/rent_reminders.js
+Generates rental payment reminder notifications.
+
+3 Administrative Workspace Programs (Laravel / Filament / PHP)
+Program / Module
+File Location
+Description
+Admin Dashboard
+admin/app/Filament/Pages/AdminDashboard.php
+Displays administrative overview metrics and queues.
+Listings Page
+admin/app/Filament/Pages/Listings.php
+Allows administrators to review and manage boarding house listings.
+Permits Page
+admin/app/Filament/Pages/Permits.php
+Supports manual review of uploaded business permits.
+Users Page
+admin/app/Filament/Pages/Users.php
+Manages platform user accounts and role status.
+Role Applications Page
+admin/app/Filament/Pages/RoleApplications.php
+Reviews Property Host and Service Provider applications.
+Providers Page
+admin/app/Filament/Pages/Providers.php
+Manages service provider verification and directory records.
+Maintenance Requests Page
+admin/app/Filament/Pages/MaintenanceRequests.php
+Monitors maintenance request activity.
+Water Orders Page
+admin/app/Filament/Pages/WaterOrders.php
+Monitors water order transactions.
+Reports Page
+admin/app/Filament/Pages/Reports.php
+Provides administrative reporting views.
+Listing Moderation Service
+admin/app/Services/Listings/ListingModerationService.php
+Encodes listing approval and moderation business rules.
+Role Application Service
+admin/app/Services/Users/RoleApplicationService.php
+Processes role elevation applications.
+Provider Verification Service
+admin/app/Services/Providers/ProviderVerificationService.php
+Handles service provider verification logic.
+Demo Data Service
+admin/app/Services/Demo/DemoDataService.php
+Generates controlled demonstration datasets for testing and defense.
+
+4 Supporting Configuration and Security Programs
+Program / Module
+File Location
+Description
+Firestore Security Rules
+firestore.rules
+Defines authorized read and write access to Firestore collections.
+Firestore Indexes
+firestore.indexes.json
+Declares composite indexes required by application queries.
+Firebase Project Configuration
+firebase.json
+Configures Firebase hosting, functions, and emulator settings.
+Dart Analyzer Options
+analysis_options.yaml
+Enforces Flutter/Dart linting and static analysis rules.
+
+5 Sample Source Code Excerpt
+The following Dart excerpt illustrates a representative data structure used in property room configuration within the mobile application:
+class PropertyRoomConfig {
+  final String type;
+  final int count;
+  final int capacity;
+  final int rentPhp;
+  final int depositPhp;
+ 
+  const PropertyRoomConfig({
+    required this.type,
+    required this.count,
+    required this.capacity,
+    required this.rentPhp,
+    required this.depositPhp,
+  });
+}
+
+The complete program source code of the Boarding House Finder system is retained in the project repository and may be presented in full upon request of the panel or academic office. The modules listed above correspond to the major functional components of the system, namely Account and Access Management, Boarding House Discovery, Verification Management, Tenancy and Service Requests, and Administration and Reports.
+E. Curriculum Vitae
+
+Name: Roberto Cortez Jr.
+
+Education : 
+
+Bachelor of Science in Information Technology
+College of Computing Multimedia Arts and Digital Innovation
+Romblon State University
+
+Capstone Project:
+
+Boarding House Finder: A Mobile Application for Safe and Verified Tenancy in Odiongan, Romblon
+
+ 
+Role in Project:
+ Mobile Application Developer and System Analyst.
+Contact:
+robertocortezjr@gmail.com
+
+
+Name: BJ Stephen Falculan
+
+Education : 
+
+Bachelor of Science in Information Technology
+College of Computing Multimedia Arts and Digital Innovation
+Romblon State University
+
+Capstone Project:
+
+Boarding House Finder: A Mobile Application for Safe and Verified Tenancy in Odiongan, Romblon
+
+ 
+Role in Project:
+Backend / Cloud Functions Developer and Web Administration Developer.
+Contact : 
+bjstephenfalculan@gmail.com
+
+
+Name: Charles Lawrence Gregorio
+
+Education : 
+
+Bachelor of Science in Information Technology
+College of Computing Multimedia Arts and Digital Innovation
+Romblon State University
+
+Capstone Project:
+
+Boarding House Finder: A Mobile Application for Safe and Verified Tenancy in Odiongan, Romblon
+
+ 
+Role in Project:
+UI/UX Designer, Quality Assurance Tester, and Technical Documentation Lead.
+Contact:
+charlesgregorio@gmail.com
+
+
